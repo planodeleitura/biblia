@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Leitura da Bíblia</title>
+<meta name="theme-color" content="#6b1f33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bíblia">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="claude:search" content="App pessoal de acompanhamento de um plano de leitura da Bíblia inteira em ordem própria, com prazo escolhido pela pessoa, começando por Gênesis ou por Mateus. Mostra o progresso em um anel, os próximos capítulos para marcar, um calendário com os dias de leitura, o ritmo e a previsão de término, e o avanço por grupo de livros (Pentateuco, Evangelhos etc.). Parece um aplicativo de hábito ou tracker de leitura.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f1,#141012);--card:light-dark(#ffffff,#1f191c);--ink:light-dark(#221a1d,#f1e9ec);--mute:light-dark(#6d6266,#b3a6ab);--line:light-dark(#e6e0dc,#352c30);--wine:#6b1f33;--wine2:light-dark(#f3e3e7,#3a1b24);--gold:#d9a521;--ok:light-dark(#2f7d4f,#62c18a);--okbg:light-dark(#dff1e6,#173524);--warn:light-dark(#a6402a,#f08a6f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:Literata,Georgia,serif;line-height:1.1;margin:0}
+h2{font-size:22px;margin-bottom:12px}
+main{max-width:760px;margin:0 auto;padding:0 16px calc(48px + env(safe-area-inset-bottom))}
+section{margin-top:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.muted{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--wine);color:#fff;padding:calc(28px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 34px calc(16px + env(safe-area-inset-left))}
+.hd{max-width:760px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
+.ring{width:132px;height:132px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 30px Literata,serif}
+header h1{font-size:clamp(26px,5vw,38px)}
+.big{font-size:18px;margin:6px 0 10px;opacity:.95}
+.chip{display:inline-block;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.16);font-weight:600;font-size:14px}
+.sub{font-size:14px;opacity:.8;margin-top:8px}
+.go{border:0;background:#d9a521;color:#2a1a08;cursor:pointer;margin-left:4px;min-height:36px}
+#note{font-size:13px;opacity:.85;margin-top:6px}
+@media(max-width:420px){.hd{grid-template-columns:1fr;justify-items:start}.ring{width:112px;height:112px}}
+</style>
+<header>
+  <div class="hd">
+    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#d9a521" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><b id="pct">0%</b></div>
+    <div>
+      <h1>Minha leitura da Bíblia</h1>
+      <div class="big" id="cnt"></div>
+      <span class="chip" id="status">—</span> <button class="chip go" id="goStart" hidden>Já comecei</button>
+      <div class="sub" id="dayline"></div>
+      <div id="note"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<style>
+.today-plan{font-size:14px;margin:-4px 0 12px}
+.next{display:grid;gap:10px}
+.nx{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;min-height:60px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:18px;font-weight:600}
+.nx i{width:28px;height:28px;border-radius:50%;border:2px solid var(--mute);flex:none;display:grid;place-items:center;font-style:normal;font-size:16px;color:#fff}
+.nx.on{background:var(--okbg);border-color:transparent}.nx.on i{background:var(--ok);border-color:var(--ok)}
+.nx small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.all{margin-top:12px;width:100%;min-height:50px;border:0;border-radius:14px;background:var(--wine);color:#fff;font-weight:700;font-size:16px}
+.all:disabled{opacity:.5}
+</style>
+<section>
+  <h2>Próxima leitura</h2>
+  <p class="today-plan muted" id="planned"></p>
+  <div class="next" id="next"></div>
+  <button class="all" id="markAll">Marcar os 3 como lidos</button>
+</section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.st span{display:block;font-size:13px;color:var(--mute)}
+.st b{display:block;font:700 22px Literata,serif;margin-top:2px}
+.st.hl{background:var(--wine2);border-color:transparent}
+</style>
+<section>
+  <h2>Ritmo</h2>
+  <div class="stats" id="stats"></div>
+</section>
+
+<style>
+.calhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.calhd b{font-size:17px;text-transform:capitalize}
+.nav{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal .w{font-size:12px;color:var(--mute);text-align:center}
+.d{aspect-ratio:1;border-radius:10px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;color:var(--mute);border:1px solid transparent}
+.d em{font-style:normal;font-weight:700;font-size:12px}
+.d.l1{background:light-dark(#f6e3b3,#4a3a12);color:var(--ink)}
+.d.l3{background:var(--wine);color:#fff}
+.d.today{border-color:var(--gold);border-width:2px}
+.d.out{opacity:.35}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:12px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+</style>
+<section>
+  <h2>Calendário</h2>
+  <div class="card">
+    <div class="calhd"><button class="nav" id="prev" aria-label="Mês anterior">‹</button><b id="month"></b><button class="nav" id="nextm" aria-label="Próximo mês">›</button></div>
+    <div class="cal" id="cal"></div>
+    <div class="legend"><span style="--c:light-dark(#f6e3b3,#4a3a12)" id="lg1"></span><span style="--c:#6b1f33" id="lg2"></span></div>
+  </div>
+</section>
+
+<style>
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--wine);border-radius:99px;transition:width .4s}
+.gp{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.gph{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;padding:14px 16px;border:0;background:none;text-align:left;min-height:64px}
+.gph b{font-size:17px;font-weight:700}.gph span{font-size:14px;color:var(--mute);align-self:center}
+.gph small{grid-column:1/-1;color:var(--mute);font-size:13px}
+.gph .bar{grid-column:1/-1;margin-top:6px}
+.gp.done .gph b::after,.bk.done .bkh b::after{content:" ✓";color:var(--ok)}
+.gpb{display:none;padding:0 10px 10px}
+.gp.open .gpb{display:block}
+.gp.open .gph{border-bottom:1px solid var(--line);margin-bottom:10px}
+.bk{background:var(--bg);border-radius:12px;margin-bottom:6px;overflow:hidden}
+.bkh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;padding:10px 12px;border:0;background:none;text-align:left;min-height:52px}
+.bkh b{font-weight:600}.bkh span{font-size:14px;color:var(--mute)}
+.bkh .bar{grid-column:1/-1;height:6px}
+.chs{display:none;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;padding:0 12px 12px}
+.bk.open .chs{display:grid}
+.ch{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.ch.on{background:var(--ok);border-color:var(--ok);color:#fff}
+</style>
+<section>
+  <h2>Grupos</h2>
+  <p class="muted" style="margin:-6px 0 12px;font-size:14px">Toque em um grupo para ver os livros. Toque em um livro para marcar ou desmarcar capítulos.</p>
+  <div id="groups"></div>
+</section>
+
+<style>
+.plans{display:grid;gap:10px}
+.pl{display:block;width:100%;text-align:left;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card)}
+.pl b{display:block;font-size:17px}.pl span{display:block;font-size:14px;color:var(--mute);margin-top:2px;white-space:pre-line}
+.pl.on{border-color:var(--wine);background:var(--wine2)}
+.pl.on b::after{content:" ✓";color:var(--wine)}
+#pick{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;padding:32px 16px;display:none}
+#pick.show{display:block}
+#pick>div{max-width:520px;margin:0 auto}
+#pick h1{font-size:30px;margin-bottom:8px}
+#pick p{color:var(--mute);margin:0 0 20px}
+</style>
+<style>
+.durs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.cust{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:12px}
+.cust label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.cust input{font:inherit;font-size:16px;width:110px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px}
+.cust button{min-height:46px;padding:0 16px;border-radius:12px;border:0;background:var(--wine);color:#fff;font-weight:700}
+.back{border:0;background:none;color:var(--mute);padding:12px 0;min-height:44px;font-size:15px}
+h3{font-size:16px;margin:18px 0 10px}
+</style>
+<section>
+  <h2>Plano</h2>
+  <h3>Ordem</h3>
+  <div class="plans" id="plans"></div>
+  <h3>Prazo para ler a Bíblia inteira</h3>
+  <div class="durs" id="durs"></div>
+  <p class="muted" style="font-size:14px;margin:12px 0 0">O plano começa no dia em que você marca o primeiro capítulo ou na data informada abaixo. Trocar a ordem ou o prazo não apaga o que você já leu.</p>
+</section>
+
+<style>
+.frm{display:grid;gap:12px}
+.frm label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.frm input,.frm select{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:46px;width:100%}
+.row2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}
+.btn{min-height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--wine);color:#fff;font-weight:700;font-size:16px}
+.frm h3{margin:6px 0 0}
+.clr{background:none;border:2px solid var(--warn);color:var(--warn)}
+.clr.arm{background:var(--warn);color:#fff}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.dirty{color:var(--warn)!important;font-weight:600}
+.zero{display:block;width:100%;margin-top:28px;min-height:50px;border-radius:14px;border:2px solid var(--warn);background:none;color:var(--warn);font-weight:700;font-size:16px}
+#conf{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:none;place-items:center;padding:20px}
+#conf.show{display:grid}
+#conf>div{background:var(--card);color:var(--ink);border-radius:18px;padding:22px;max-width:380px;width:100%}
+#conf h3{font:700 20px Literata,serif;margin:0 0 8px}
+#conf p{color:var(--mute);margin:0 0 18px;font-size:15px}
+.danger{background:var(--warn)}
+</style>
+<section id="inicio">
+  <h2>Data de início e leituras anteriores</h2>
+  <div class="card frm">
+    <label>Data de início<input type="date" id="stDate"></label>
+    <h3>Já li alguns capítulos</h3>
+    <label>Livro em que comecei<select id="fromBook"></select></label>
+    <div class="row2"><label>Livro em que parei<select id="toBook"></select></label><label>Capítulo<select id="toCap"></select></label></div>
+    <button class="btn clr" id="clrAll">Limpar</button>
+    <div class="acts" id="fActs" hidden><button class="btn sec" id="fCancel">Cancelar</button><button class="btn" id="fSave">Salvar</button></div>
+    <p class="muted" id="stMsg" style="font-size:14px;margin:0" aria-live="polite">Os capítulos do livro em que você começou até o capítulo em que parou, na ordem do seu plano, ficam marcados como lidos e distribuídos entre a data de início e ontem. Toque em Salvar para aplicar as mudanças, ou em Cancelar para voltar ao que estava salvo.</p>
+  </div>
+</section>
+
+<style>
+#bk{width:100%;min-height:80px;font:13px/1.4 ui-monospace,monospace;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0}
+.bkb{display:flex;gap:10px;flex-wrap:wrap}.bkb button{min-height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
+</style>
+<section>
+  <h2>Backup</h2>
+  <div class="card">
+    <p class="muted" style="font-size:14px;margin:0">Seu progresso fica salvo só neste aparelho e neste navegador. Se limpar os dados do navegador ou trocar de celular, ele se perde. Copie o código de vez em quando e guarde. Para recuperar, cole o código aqui e toque em Restaurar.</p>
+    <textarea id="bk" placeholder="Código de backup" aria-label="Código de backup"></textarea>
+    <div class="bkb"><button id="copyBk">Copiar código de backup</button><button id="restBk">Restaurar</button></div>
+    <p class="muted" id="bkmsg" style="font-size:14px;margin:10px 0 0" aria-live="polite"></p>
+  </div>
+</section>
+
+<button class="zero" id="rstAll">Zerar todo o progresso</button>
+</main>
+
+<div id="conf" role="dialog" aria-modal="true" aria-labelledby="confh"><div>
+  <h3 id="confh">Limpar todo o progresso?</h3>
+  <p>Tem certeza? Isso apaga todos os capítulos marcados, a data de início e as leituras anteriores. O plano e o prazo continuam. Não dá para desfazer.</p>
+  <div class="acts"><button class="btn danger" id="confYes">Sim, limpar</button><button class="btn sec" id="confNo">Cancelar</button></div>
+</div></div>
+
+<div id="pick" role="dialog" aria-modal="true" aria-labelledby="pickh"><div>
+  <div id="step1">
+    <h1 id="pickh">Por onde você quer começar?</h1>
+    <p>Escolha a ordem da sua leitura. Você pode trocar depois, sem perder o progresso.</p>
+    <div class="plans" id="pickPlans"></div>
+  </div>
+  <div id="step2" hidden>
+    <h1>Em quanto tempo quer ler a Bíblia inteira?</h1>
+    <p>São 1.189 capítulos. Os dias úteis têm menos leitura e o fim de semana um pouco mais.</p>
+    <div class="durs" id="pickDurs"></div>
+    <button class="back" id="back">‹ Voltar</button>
+  </div>
+</div></div>
+
+<script>
+{
+const BL={
+nt:["Mateus a Apocalipse",[["Mateus",28],["Marcos",16],["Lucas",24],["João",21],["Atos",28],["Romanos",16],["1 Coríntios",16],["2 Coríntios",13],["Gálatas",6],["Efésios",6],["Filipenses",4],["Colossenses",4],["1 Tessalonicenses",5],["2 Tessalonicenses",3],["1 Timóteo",6],["2 Timóteo",4],["Tito",3],["Filemom",1],["Hebreus",13],["Tiago",5],["1 Pedro",5],["2 Pedro",3],["1 João",5],["2 João",1],["3 João",1],["Judas",1],["Apocalipse",22]]],
+po:["Jó a Malaquias",[["Jó",42],["Salmos",150],["Provérbios",31],["Eclesiastes",12],["Cantares",8],["Isaías",66],["Jeremias",52],["Lamentações",5],["Ezequiel",48],["Daniel",12],["Oseias",14],["Joel",3],["Amós",9],["Obadias",1],["Jonas",4],["Miqueias",7],["Naum",3],["Habacuque",3],["Sofonias",3],["Ageu",2],["Zacarias",14],["Malaquias",4]]],
+hi:["Gênesis a Ester",[["Gênesis",50],["Êxodo",40],["Levítico",27],["Números",36],["Deuteronômio",34],["Josué",24],["Juízes",21],["Rute",4],["1 Samuel",31],["2 Samuel",24],["1 Reis",22],["2 Reis",25],["1 Crônicas",29],["2 Crônicas",36],["Esdras",10],["Neemias",13],["Ester",10]]]};
+const GR={
+pen:["Pentateuco",["Gênesis","Êxodo","Levítico","Números","Deuteronômio"]],
+his:["Livros históricos",["Josué","Juízes","Rute","1 Samuel","2 Samuel","1 Reis","2 Reis","1 Crônicas","2 Crônicas","Esdras","Neemias","Ester"]],
+poe:["Livros poéticos",["Jó","Salmos","Provérbios","Eclesiastes","Cantares"]],
+pma:["Profetas maiores",["Isaías","Jeremias","Lamentações","Ezequiel","Daniel"]],
+pme:["Profetas menores",["Oseias","Joel","Amós","Obadias","Jonas","Miqueias","Naum","Habacuque","Sofonias","Ageu","Zacarias","Malaquias"]],
+eva:["Evangelhos",["Mateus","Marcos","Lucas","João"]],
+ato:["Histórico do Novo Testamento",["Atos"]],
+pau:["Cartas de Paulo",["Romanos","1 Coríntios","2 Coríntios","Gálatas","Efésios","Filipenses","Colossenses","1 Tessalonicenses","2 Tessalonicenses","1 Timóteo","2 Timóteo","Tito","Filemom"]],
+ger:["Cartas gerais",["Hebreus","Tiago","1 Pedro","2 Pedro","1 João","2 João","3 João","Judas"]],
+apo:["Profético do Novo Testamento",["Apocalipse"]]};
+const CAPS={},CAPS_ID={};Object.values(BL).forEach(([,l])=>l.forEach(([n,c])=>{CAPS[n]=c;CAPS_ID[n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g,"-")]=c}));
+const PLANS={
+genesis:{t:"Começar por Gênesis",d:"Gênesis → Apocalipse, na ordem da Bíblia.",o:["pen","his","poe","pma","pme","eva","ato","pau","ger","apo"]},
+mateus:{t:"Começar por Mateus",d:"Mateus a Apocalipse → Gênesis a Malaquias.",o:["eva","ato","pau","ger","apo","pen","his","poe","pma","pme"]}};
+const DURS={
+"3m":{t:"3 meses",wd:12,we:16},
+"6m":{t:"6 meses",wd:6,we:8},
+"1a":{t:"1 ano",wd:3,we:4},
+"2a":{t:"2 anos",wd:1,we:3,boost:4,limit:730}};
+const TOTAL=1189;
+const isWE=d=>d.getDay()===0||d.getDay()===6;
+function schedule(start,key){
+  const D=DURS[key];let S=Infinity;
+  if(D.boost){const total=s=>{let c=0;for(let i=0;i<D.limit;i++){const d=addD(start,i);c+=isWE(d)?(i>=s?D.boost:D.we):D.wd}return c};
+    S=0;for(let s=D.limit;s>=0;s--){if(total(s)>=TOTAL){S=s;break}}}
+  const arr=[];let c=0,i=0;
+  while(c<TOTAL){const d=addD(start,i),n=Math.min(TOTAL-c,isWE(d)?(i>=S?D.boost:D.we):D.wd);arr.push(n);c+=n;i++}
+  return{arr,boostDay:D.boost&&S<arr.length?S:null};
+}
+const durSub=D=>`Dias de semana: ${D.wd} por dia\nFins de semana: ${D.we} por dia${D.boost?` (${D.boost} na reta final)`:""}`;
+const slug=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g,"-");
+let G=[],books=[],seq=[];
+function build(plan){
+  G=PLANS[plan].o.map(k=>({k,name:GR[k][0],books:GR[k][1].map(n=>({n,c:CAPS[n],id:slug(n)}))}));
+  books=G.flatMap(g=>g.books);seq=[];
+  books.forEach(b=>{for(let k=1;k<=b.c;k++)seq.push([b,k])});
+  $("groups").innerHTML="";
+}
+const state={reads:{},plan:null,dur:null,start:null,prior:{},cfg:null,mig2:true,month:null};
+Object.keys(CAPS).forEach(n=>state.reads[slug(n)]={});
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const diff=(a,b)=>Math.round((a-b)/864e5);
+const fmt=d=>d.toLocaleDateString("pt-BR",{day:"2-digit",month:"short",year:"numeric"}).replace(/ de /g," ").replace(".","");
+const isRead=(b,k)=>!!state.reads[b.id][k];
+const nRead=b=>Object.keys(state.reads[b.id]).length;
+const range=arr=>{if(!arr.length)return"";const out=[];arr.forEach(([b,k])=>{const l=out[out.length-1];if(l&&l.b===b&&l.e===k-1)l.e=k;else out.push({b,s:k,e:k})});return out.map(r=>`${r.b.n} ${r.s}${r.e!==r.s?"–"+r.e:""}`).join(", ")};
+const allDates=()=>Object.values(state.reads).flatMap(r=>Object.values(r));
+const startDate=()=>{const d=allDates();if(state.start){const s=parse(state.start);return s>today()?today():s}return d.length?parse(d.reduce((a,b)=>a<b?a:b)):null};
+
+const KEY="leitura-biblia-v1";
+function persist(){
+  try{localStorage.setItem(KEY,JSON.stringify({plan:state.plan,dur:state.dur,start:state.start,prior:state.prior,cfg:state.cfg,mig2:true,reads:state.reads}))}
+  catch(e){$("note").textContent="Este navegador não está deixando salvar. Use o backup abaixo para não perder o progresso."}
+}
+const okDate=v=>typeof v==="string"&&/^\d{4}-\d\d-\d\d$/.test(v);
+function apply(o){
+  if(!o||typeof o!=="object")return;
+  if(PLANS[o.plan])state.plan=o.plan;
+  if(okDate(o.start))state.start=o.start;
+  if(o.cfg&&typeof o.cfg==="object"&&CAPS_ID[o.cfg.from]&&CAPS_ID[o.cfg.to]&&Number.isInteger(o.cfg.cap)&&o.cfg.cap>=1&&o.cfg.cap<=CAPS_ID[o.cfg.to])state.cfg={from:o.cfg.from,to:o.cfg.to,cap:o.cfg.cap};
+  if(o.prior&&typeof o.prior==="object"){const pr={};Object.entries(CAPS).forEach(([n,c])=>{const id=slug(n),a=o.prior[id];if(Array.isArray(a)){const v=a.map(Number).filter(x=>Number.isInteger(x)&&x>=1&&x<=c);if(v.length)pr[id]=v}});state.prior=pr}
+  if(DURS[o.dur])state.dur=o.dur;else if(o.months){const m={3:"3m",6:"6m",12:"1a",24:"2a"}[o.months];if(m)state.dur=m}
+  if(o.reads&&typeof o.reads==="object")Object.entries(CAPS).forEach(([n,c])=>{const id=slug(n),src=o.reads[id],r={};
+    if(src&&typeof src==="object")Object.keys(src).forEach(k=>{const x=+k;if(x>=1&&x<=c&&okDate(src[k]))r[x]=src[k]});
+    state.reads[id]=r});
+}
+function migrate(o){if(o&&!o.mig2){Object.entries(state.reads).forEach(([id,r])=>{const v=Object.keys(r).filter(k=>r[k]<"2026-12-14").map(Number);if(v.length)state.prior[id]=[...new Set([...(state.prior[id]||[]),...v])]});state.mig2=true;persist()}}
+function load(){try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);apply(o);migrate(o)}}catch(e){}}
+function toggle(b,k){
+  const r=state.reads[b.id]={...state.reads[b.id]};
+  if(r[k])delete r[k];else r[k]=iso(today());
+  if(state.prior[b.id])state.prior[b.id]=state.prior[b.id].filter(x=>x!==k);
+  persist();render();
+}
+function setPlan(p){state.plan=p;persist();build(p);
+  if($("pick").classList.contains("show")){$("step1").hidden=true;$("step2").hidden=false;durButtons($("pickDurs"));window.scrollTo(0,0)}else render()}
+function setDur(k){if(!DURS[k])return;state.dur=k;persist();$("pick").classList.remove("show");render();window.scrollTo(0,0)}
+function planButtons(box){
+  box.innerHTML="";
+  Object.entries(PLANS).forEach(([k,p])=>{const bt=document.createElement("button");bt.className="pl"+(state.plan===k?" on":"");
+    bt.innerHTML="<b></b><span></span>";bt.querySelector("b").textContent=p.t;bt.querySelector("span").textContent=p.d;
+    bt.onclick=()=>setPlan(k);box.append(bt)});
+}
+function durButtons(box){
+  box.innerHTML="";
+  Object.entries(DURS).forEach(([k,D])=>{const bt=document.createElement("button");bt.className="pl"+(state.dur===k?" on":"");
+    bt.innerHTML="<b></b><span></span>";bt.querySelector("b").textContent=D.t;bt.querySelector("span").textContent=durSub(D);
+    bt.onclick=()=>setDur(k);box.append(bt)});
+}
+
+let sched=null;
+function render(){
+  const t=today(),start=startDate(),key=state.dur||"1a",D=DURS[key];
+  const base=start||t,{arr,boostDay}=schedule(base,key);sched={base,arr};
+  const days=arr.length,cum=n=>arr.slice(0,Math.max(0,n)).reduce((a,b)=>a+b,0);
+  const read=seq.filter(([b,k])=>isRead(b,k)).length,rem=TOTAL-read;
+  const p=read/TOTAL;
+  $("pct").textContent=(p*100).toFixed(p>0&&p<.1?1:0).replace(".",",")+"%";
+  $("arc").style.strokeDashoffset=326.7*(1-p);
+  $("cnt").textContent=`${read.toLocaleString("pt-BR")} de ${TOTAL.toLocaleString("pt-BR")} capítulos`;
+  const el=start?Math.max(1,diff(t,start)+1):0;
+  const meta=start?cum(el):0,min=Math.min(TOTAL,el),saldo=read-meta;
+  const todayTarget=arr[start?el-1:0]||0;
+  const behind=Math.max(0,meta-read);
+  $("goStart").hidden=!!start;
+  $("status").textContent=read>=TOTAL?"Bíblia concluída! 🎉":!start?"Pronto para começar":saldo>0?"Adiantado ✅":read>=meta?"Em dia com a meta ✅":"Abaixo da meta";
+  $("dayline").textContent=start?`Dia ${el} de ${days} · começou em ${fmt(start)} · saldo ${saldo>0?"+":""}${saldo}`:`Plano de ${D.t}. Ele começa quando você marcar o primeiro capítulo.`;
+  const unread=seq.filter(([b,k])=>!isRead(b,k));
+  const todays=start&&el<=days?seq.slice(cum(el-1),cum(el)):[];
+  $("planned").textContent=todays.length?`Previsto no calendário para hoje (${isWE(t)?"fim de semana":"dia útil"}): ${range(todays)}`:"";
+  const readToday=seq.filter(([b,k])=>state.reads[b.id][k]===iso(t));
+  const nx=Math.min(20,Math.max(1,todayTarget||(DURS[key].wd)));
+  const r=readToday.length,shownRead=r<nx?readToday:readToday.slice(-nx),shownUn=unread.slice(0,r<nx?nx-r:nx);
+  $("next").innerHTML="";
+  [...shownRead,...shownUn].forEach(([b,k])=>{const on=isRead(b,k);const bt=document.createElement("button");bt.className="nx"+(on?" on":"");bt.innerHTML=`<i>${on?"✓":""}</i><span></span>`;bt.querySelector("span").textContent=`${b.n} ${k}`;if(on){const s=document.createElement("small");s.textContent="lido hoje";bt.querySelector("span").append(s)}bt.onclick=()=>toggle(b,k);$("next").append(bt)});
+  const un=shownUn;
+  $("markAll").disabled=!un.length;
+  $("markAll").textContent=un.length?`Marcar ${range(un)} como lidos`:"Tudo lido";
+  $("markAll").onclick=()=>{un.forEach(([b,k])=>{state.reads[b.id]={...state.reads[b.id],[k]:iso(today())}});persist();render()};
+  const avg=el&&read?read/el:0,prev=addD(base,days-1);
+  const s=[
+    ["Meta de hoje",read>=TOTAL?"—":`${todayTarget} cap`,1],
+    ["Média atual",!read?"—":`${avg.toFixed(1).replace(".",",")} cap/dia`,1],
+    ["Término pré-definido",fmt(prev)],
+    ["Término no ritmo atual",read>=TOTAL?"—":!avg?"Sem leituras ainda":saldo===0?fmt(prev):fmt(addD(t,Math.ceil(rem/avg)))],
+    ["Para ficar em dia",read>=TOTAL?"—":!start?`${todayTarget} cap`:behind?`${behind} cap`:"Em dia ✅"],
+    ["Faltam",rem.toLocaleString("pt-BR")+" cap"]];
+  if(boostDay!=null)s.push(["Reta final (4 por dia nos fins de semana)",`a partir de ${fmt(addD(base,boostDay))}`]);
+  $("stats").innerHTML=s.map(([a,v,h])=>`<div class="st${h?" hl":""}"><span>${a}</span><b>${v}</b></div>`).join("");
+  $("lg1").textContent="Leu, mas abaixo da meta do dia";
+  $("lg2").textContent="Meta do dia cumprida";
+  planButtons($("plans"));durButtons($("durs"));
+  renderGroups();renderCal();fillForm(start);
+}
+
+function renderGroups(){
+  const box=$("groups");
+  if(!box.children.length){
+    G.forEach(g=>{const w=document.createElement("div");w.className="gp";w.id="gp-"+g.k;
+      w.innerHTML=`<button class="gph" aria-expanded="false"><b></b><span></span><small></small><div class="bar"><i></i></div></button><div class="gpb"></div>`;
+      w.querySelector("b").textContent=g.name;
+      w.querySelector("small").textContent=g.books.length>1?`${g.books[0].n} a ${g.books[g.books.length-1].n} · ${g.books.length} livros`:"1 livro";
+      w.querySelector(".gph").onclick=()=>{w.classList.toggle("open");w.querySelector(".gph").setAttribute("aria-expanded",w.classList.contains("open"))};
+      const body=w.querySelector(".gpb");
+      g.books.forEach(b=>{const d=document.createElement("div");d.className="bk";d.id="bk-"+b.id;
+        d.innerHTML=`<button class="bkh" aria-expanded="false"><b></b><span></span><div class="bar"><i></i></div></button><div class="chs"></div>`;
+        d.querySelector("b").textContent=b.n;
+        const chs=d.querySelector(".chs");
+        for(let k=1;k<=b.c;k++){const c=document.createElement("button");c.className="ch";c.textContent=k;c.setAttribute("aria-label",`${b.n} ${k}`);c.onclick=()=>toggle(b,k);chs.append(c)}
+        d.querySelector(".bkh").onclick=()=>{d.classList.toggle("open");d.querySelector(".bkh").setAttribute("aria-expanded",d.classList.contains("open"))};
+        body.append(d)});
+      box.append(w)});
+  }
+  G.forEach(g=>{const w=$("gp-"+g.k),tot=g.books.reduce((a,b)=>a+b.c,0),r=g.books.reduce((a,b)=>a+nRead(b),0);
+    w.querySelector(".gph span").textContent=`${r}/${tot} · ${Math.round(r/tot*100)}%`;
+    w.querySelector(".gph .bar i").style.width=(r/tot*100)+"%";w.classList.toggle("done",r>=tot)});
+  books.forEach(b=>{const d=$("bk-"+b.id),r=nRead(b);
+    d.querySelector(".bkh span").textContent=`${r}/${b.c} · ${Math.round(r/b.c*100)}%`;d.querySelector(".bkh .bar i").style.width=(r/b.c*100)+"%";
+    d.classList.toggle("done",r>=b.c);
+    d.querySelectorAll(".ch").forEach((c,i)=>{const on=isRead(b,i+1);c.classList.toggle("on",on);c.setAttribute("aria-pressed",on)})});
+}
+
+function renderCal(){
+  const t=today();if(!state.month)state.month=new Date(t.getFullYear(),t.getMonth(),1);
+  const m=state.month,counts={},start=startDate();
+  allDates().forEach(d=>counts[d]=(counts[d]||0)+1);
+  $("month").textContent=m.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+  let h=["D","S","T","Q","Q","S","S"].map(w=>`<div class="w">${w}</div>`).join("");
+  for(let i=0;i<m.getDay();i++)h+="<div></div>";
+  const dn=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+  for(let d=1;d<=dn;d++){const dt=new Date(m.getFullYear(),m.getMonth(),d),c=counts[iso(dt)]||0;
+    const i=sched?diff(dt,sched.base):-1,tg=i>=0&&i<sched.arr.length?sched.arr[i]:0;
+    const cls=["d",c&&(c>=tg)?"l3":c>0?"l1":"",+dt===+t?"today":"",start&&(i<0||i>=sched.arr.length)?"out":""].join(" ");
+    h+=`<div class="${cls}" title="${c} lido(s)${tg?` · meta ${tg}`:""}">${d}${c?`<em>${c}</em>`:""}</div>`}
+  $("cal").innerHTML=h;
+}
+
+$("prev").onclick=()=>{const m=state.month;state.month=new Date(m.getFullYear(),m.getMonth()-1,1);render()};
+$("nextm").onclick=()=>{const m=state.month;state.month=new Date(m.getFullYear(),m.getMonth()+1,1);render()};
+$("back").onclick=()=>{$("step2").hidden=true;$("step1").hidden=false;planButtons($("pickPlans"))};
+$("copyBk").onclick=async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify({plan:state.plan,dur:state.dur,start:state.start,prior:state.prior,cfg:state.cfg,mig2:true,reads:state.reads}))));
+  $("bk").value=code;try{await navigator.clipboard.writeText(code);$("bkmsg").textContent="Código copiado. Guarde em um lugar seguro (ex.: mande para você mesmo no WhatsApp)."}
+  catch(e){$("bk").select();$("bkmsg").textContent="Selecionei o código: copie manualmente."}};
+$("restBk").onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("bk").value.trim()))));apply(o);persist();build(state.plan||"mateus");render();$("bkmsg").textContent="Progresso restaurado."}
+  catch(e){$("bkmsg").textContent="Código inválido. Confira se colou ele inteiro."}};
+
+let formPlan=null,formStart=undefined,formCfg=undefined;
+function opt(sel,items){sel.innerHTML="";items.forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.append(o)})}
+function fillCaps(){const b=books.find(x=>x.id===$("toBook").value);const cur=$("toCap").value;opt($("toCap"),b?Array.from({length:b.c},(_,i)=>[i+1,i+1]):[["","—"]]);if(b&&cur&&+cur<=b.c)$("toCap").value=cur;$("toBook").disabled=$("toCap").disabled=!$("fromBook").value}
+function fillForm(start){
+  const sv=state.start||"";
+  if(formStart!==sv){formStart=sv;$("stDate").value=sv}
+  $("stDate").max=iso(today());
+  const ck=JSON.stringify(state.cfg);
+  if(formPlan!==state.plan||formCfg!==ck){formPlan=state.plan;formCfg=ck;
+    const list=books.map(b=>[b.id,b.n]);opt($("fromBook"),[["","Ainda não li nenhum"],...list]);opt($("toBook"),list);
+    if(state.cfg){$("fromBook").value=state.cfg.from;$("toBook").value=state.cfg.to;fillCaps();$("toCap").value=state.cfg.cap}else{$("fromBook").value="";fillCaps()}}
+}
+$("goStart").onclick=()=>$("inicio").scrollIntoView({behavior:"smooth",block:"start"});
+function clearPrior(){Object.entries(state.prior).forEach(([id,l])=>{const r={...state.reads[id]};l.forEach(k=>delete r[k]);state.reads[id]=r});state.prior={}}
+function spreadPrior(){
+  const s=parse(state.start),t=today(),span=Math.max(0,diff(t,s));
+  const list=seq.filter(([b,k])=>(state.prior[b.id]||[]).includes(k));
+  list.forEach(([b,k],i)=>{const d=span>0?addD(s,Math.floor(i*span/list.length)):s;state.reads[b.id]={...state.reads[b.id],[k]:iso(d)}});
+}
+function applyForm(){
+  const v=$("stDate").value,fromId=$("fromBook").value;
+  if(v&&(!okDate(v)||parse(v)>today())){$("stMsg").textContent="A data de início não pode ser no futuro.";return}
+  let from=-1,to=-1,cap=0;
+  if(fromId){
+    from=books.findIndex(b=>b.id===fromId);to=books.findIndex(b=>b.id===$("toBook").value);
+    cap=+$("toCap").value||1;
+  }
+  clearPrior();
+  if(!v){
+    state.start=null;state.cfg=fromId?{from:fromId,to:books[to].id,cap}:null;
+    persist();formStart="";formCfg=JSON.stringify(state.cfg);render();
+    $("stMsg").textContent=fromId?"Informe a data de início para registrar as leituras anteriores.":"Data de início removida. O plano começa no primeiro capítulo marcado.";
+    return}
+  state.start=v;
+  const list=[];
+  if(fromId){const idx=[];if(to>=from)for(let i=from;i<=to;i++)idx.push(i);else{for(let i=from;i<books.length;i++)idx.push(i);for(let i=0;i<=to;i++)idx.push(i)}
+    idx.forEach(i=>{const b=books[i],last=i===to?cap:b.c;for(let k=1;k<=last;k++)list.push([b,k])});
+    state.cfg={from:fromId,to:books[to].id,cap}}else state.cfg=null;
+  Object.keys(state.reads).forEach(id=>{const r={...state.reads[id]};Object.keys(r).forEach(k=>{if(r[k]<v)r[k]=v});state.reads[id]=r});
+  list.filter(([b,k])=>!isRead(b,k)).forEach(([b,k])=>{state.prior[b.id]=[...(state.prior[b.id]||[]),k]});
+  spreadPrior();
+  persist();formStart=v;formCfg=JSON.stringify(state.cfg);render();
+  const n=priorCount();
+  $("stMsg").textContent=`Atualizado. Início em ${fmt(parse(v))}${list.length?` · ${n} capítulo${n===1?"":"s"} anterior${n===1?"":"es"}, de ${range(list.slice(0,1))} até ${range(list.slice(-1))}${to<from?" (dando a volta pelo fim do plano)":""}`:" · sem leituras anteriores"}.`;
+}
+const savedMsg="Toque em Salvar para aplicar as mudanças, ou em Cancelar para voltar ao que estava salvo.";
+function markDirty(){$("fActs").hidden=false;$("stMsg").textContent="Alterações não salvas. Toque em Salvar para confirmar ou em Cancelar para voltar.";$("stMsg").classList.add("dirty")}
+function clean(msg){$("fActs").hidden=true;$("stMsg").textContent=msg;$("stMsg").classList.remove("dirty")}
+$("stDate").addEventListener("change",markDirty);
+$("fromBook").onchange=()=>{fillCaps();markDirty()};
+$("toBook").onchange=()=>{fillCaps();markDirty()};
+$("toCap").onchange=markDirty;
+$("clrAll").onclick=()=>{$("stDate").value="";$("fromBook").value="";fillCaps();markDirty()};
+$("fCancel").onclick=()=>{formStart=undefined;formCfg=undefined;formPlan=null;fillForm(startDate());clean("Mudanças canceladas. Voltou para a última configuração salva.")};
+$("fSave").onclick=()=>{const m=$("stMsg");applyForm();if(!/futuro|Informe/.test(m.textContent)){$("fActs").hidden=true;m.classList.remove("dirty")}};
+$("rstAll").onclick=()=>{$("conf").classList.add("show");$("confNo").focus()};
+$("confNo").onclick=()=>$("conf").classList.remove("show");
+$("conf").onclick=e=>{if(e.target===$("conf"))$("conf").classList.remove("show")};
+$("confYes").onclick=()=>{
+  Object.keys(state.reads).forEach(id=>state.reads[id]={});state.prior={};state.cfg=null;state.start=null;
+  persist();formStart=undefined;formCfg=undefined;formPlan=null;render();$("conf").classList.remove("show");
+  clean("Progresso zerado. O plano recomeça quando você marcar o primeiro capítulo ou informar uma data de início.");window.scrollTo({top:0,behavior:"smooth"})};
+const priorCount=()=>Object.entries(state.prior).reduce((a,[id,l])=>a+l.filter(k=>state.reads[id]&&state.reads[id][k]).length,0);
+
+load();
+build(state.plan||"mateus");
+render();
+if(!state.plan||!state.dur){
+  $("pick").classList.add("show");
+  if(!state.plan)planButtons($("pickPlans"));else{$("step1").hidden=true;$("step2").hidden=false;durButtons($("pickDurs"))}
+}
+}
+</script>
+<script>
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+</script>
+</body>
+</html>
