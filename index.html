@@ -66,10 +66,17 @@ header h1{font-size:clamp(26px,5vw,38px)}
 <style>
 .today-plan{font-size:14px;margin:-4px 0 12px}
 .next{display:grid;gap:10px}
-.nx{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;min-height:60px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:18px;font-weight:600}
+.nx{display:flex;align-items:stretch;width:100%;min-height:60px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-size:18px;font-weight:600;overflow:hidden}
+.nx button{border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+.nx .ck{display:grid;place-items:center;padding:0 6px 0 16px;min-width:56px}
+.nx .rd{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:12px 16px 12px 8px}
+.nx .rd em{font-style:normal;font-size:15px;color:var(--wine);font-weight:700;flex:none}
+:root[data-theme=dark] .nx .rd em{color:#e8b4c2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .nx .rd em{color:#e8b4c2}}
 .nx i{width:28px;height:28px;border-radius:50%;border:2px solid var(--mute);flex:none;display:grid;place-items:center;font-style:normal;font-size:16px;color:#fff}
 .nx.on{background:var(--okbg);border-color:transparent}.nx.on i{background:var(--ok);border-color:var(--ok)}
 .nx small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.lerb{grid-column:1/-1;height:44px;border-radius:10px;border:0;background:var(--wine);color:#fff;font-weight:700;font-size:15px}
 .all{margin-top:12px;width:100%;min-height:50px;border:0;border-radius:14px;background:var(--wine);color:#fff;font-weight:700;font-size:16px}
 .all:disabled{opacity:.5}
 </style>
@@ -211,6 +218,14 @@ h3{font-size:16px;margin:18px 0 10px}
 .bkb{display:flex;gap:10px;flex-wrap:wrap}.bkb button{min-height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600}
 </style>
 <section>
+  <h2>Traduções</h2>
+  <div class="card" style="font-size:14px;color:var(--mute)">
+    <p style="margin:0 0 10px"><b style="color:var(--ink)">Nova Bíblia Viva</b>: Biblica® Open Nova Bíblia Viva™ Copyright © 2007, 2010 by Biblica, Inc. Licença CC BY-SA 4.0. Original gratuito em biblica.com e open.bible. Notas de rodapé omitidas; texto não alterado.</p>
+    <p style="margin:0"><b style="color:var(--ink)">Bíblia Livre</b>: Copyright © Diego Santos, Mario Sérgio e Marco Teles, fevereiro de 2018. Licença Creative Commons Atribuição 3.0 Brasil. Referências cruzadas e notas omitidas.</p>
+  </div>
+</section>
+
+<section>
   <h2>Backup</h2>
   <div class="card">
     <p class="muted" style="font-size:14px;margin:0">Seu progresso fica salvo só neste aparelho e neste navegador. Se limpar os dados do navegador ou trocar de celular, ele se perde. Copie o código de vez em quando e guarde. Para recuperar, cole o código aqui e toque em Restaurar.</p>
@@ -222,6 +237,38 @@ h3{font-size:16px;margin:18px 0 10px}
 
 <button class="zero" id="rstAll">Zerar todo o progresso</button>
 </main>
+
+<style>
+#reader{position:fixed;inset:0;z-index:15;background:var(--bg);display:none;flex-direction:column}
+#reader.show{display:flex}
+.rbar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 8px calc(10px + env(safe-area-inset-left));background:var(--wine);color:#fff}
+.rbar button{border:0;background:none;color:#fff;font:inherit;min-width:44px;min-height:44px;cursor:pointer;border-radius:10px}
+.rbar h3{flex:1;margin:0;font:700 19px Literata,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rbar .fs{font-weight:700;font-size:15px}
+.rtabs{display:flex;gap:6px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+.rtabs button{flex:1;min-height:40px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Figtree,sans-serif}
+.rtabs button.on{background:var(--wine);border-color:var(--wine);color:#fff}
+#rtext{flex:1;overflow:auto;padding:18px calc(20px + env(safe-area-inset-right)) 28px calc(20px + env(safe-area-inset-left));-webkit-overflow-scrolling:touch}
+#rtext .in{max-width:680px;margin:0 auto;font:var(--rfs,19px)/1.65 Literata,Georgia,serif}
+#rtext h4{font:600 15px Figtree,sans-serif;color:var(--mute);margin:18px 0 6px;font-style:italic}
+#rtext p{margin:0 0 .55em}
+#rtext p.q{padding-left:1.2em}
+#rtext sup{font:700 .6em Figtree,sans-serif;color:var(--wine);margin-right:.3em;vertical-align:.45em}
+:root[data-theme=dark] #rtext sup{color:#e8b4c2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #rtext sup{color:#e8b4c2}}
+.rcred{font:13px/1.5 Figtree,sans-serif;color:var(--mute);margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
+.rcred a{color:inherit}
+.rfoot{display:flex;gap:8px;align-items:center;padding:10px calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));border-top:1px solid var(--line);background:var(--card)}
+.rfoot .nav{width:48px;height:48px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px}
+.rfoot .main{flex:1;min-height:48px;border-radius:12px;border:0;background:var(--wine);color:#fff;font:700 15px Figtree,sans-serif;padding:0 10px}
+.rfoot .main.done{background:var(--ok)}
+</style>
+<div id="reader" role="dialog" aria-modal="true" aria-labelledby="rtitle">
+  <div class="rbar"><button id="rClose" aria-label="Voltar">‹ Voltar</button><h3 id="rtitle"></h3><button class="fs" id="rMinus" aria-label="Diminuir letra">A−</button><button class="fs" id="rPlus" aria-label="Aumentar letra">A+</button></div>
+  <div class="rtabs" role="tablist"><button id="tNbv" role="tab">Nova Bíblia Viva</button><button id="tBl" role="tab">Bíblia Livre</button></div>
+  <div id="rtext"><div class="in" id="rin"></div></div>
+  <div class="rfoot"><button class="nav" id="rPrev" aria-label="Capítulo anterior">‹</button><button class="main" id="rMark"></button><button class="nav" id="rNext" aria-label="Próximo capítulo">›</button></div>
+</div>
 
 <div id="conf" role="dialog" aria-modal="true" aria-labelledby="confh"><div>
   <h3 id="confh">Limpar todo o progresso?</h3>
@@ -369,7 +416,11 @@ function render(){
   const nx=Math.min(20,Math.max(1,todayTarget||(DURS[key].wd)));
   const r=readToday.length,shownRead=r<nx?readToday:readToday.slice(-nx),shownUn=unread.slice(0,r<nx?nx-r:nx);
   $("next").innerHTML="";
-  [...shownRead,...shownUn].forEach(([b,k])=>{const on=isRead(b,k);const bt=document.createElement("button");bt.className="nx"+(on?" on":"");bt.innerHTML=`<i>${on?"✓":""}</i><span></span>`;bt.querySelector("span").textContent=`${b.n} ${k}`;if(on){const s=document.createElement("small");s.textContent="lido hoje";bt.querySelector("span").append(s)}bt.onclick=()=>toggle(b,k);$("next").append(bt)});
+  [...shownRead,...shownUn].forEach(([b,k])=>{const on=isRead(b,k);const row=document.createElement("div");row.className="nx"+(on?" on":"");
+    row.innerHTML=`<button class="ck"><i>${on?"✓":""}</i></button><button class="rd"><span></span><em>Ler ›</em></button>`;
+    const sp=row.querySelector(".rd span");sp.textContent=`${b.n} ${k}`;if(on){const s=document.createElement("small");s.textContent="lido hoje";sp.append(s)}
+    const ck=row.querySelector(".ck");ck.setAttribute("aria-label",`${on?"Desmarcar":"Marcar"} ${b.n} ${k}`);ck.onclick=()=>toggle(b,k);
+    row.querySelector(".rd").onclick=()=>openReader(b.id,k);$("next").append(row)});
   const un=shownUn;
   $("markAll").disabled=!un.length;
   $("markAll").textContent=un.length?`Marcar ${range(un)} como ${un.length===1?"lido":"lidos"}`:"Tudo lido";
@@ -403,6 +454,7 @@ function renderGroups(){
         d.innerHTML=`<button class="bkh" aria-expanded="false"><b></b><span></span><div class="bar"><i></i></div></button><div class="chs"></div>`;
         d.querySelector("b").textContent=b.n;
         const chs=d.querySelector(".chs");
+        const lb=document.createElement("button");lb.className="lerb";lb.textContent=`Ler ${b.n}`;lb.onclick=()=>{const u=Array.from({length:b.c},(_,i)=>i+1).find(k=>!isRead(b,k))||1;openReader(b.id,u)};chs.append(lb);
         for(let k=1;k<=b.c;k++){const c=document.createElement("button");c.className="ch";c.textContent=k;c.setAttribute("aria-label",`${b.n} ${k}`);c.onclick=()=>toggle(b,k);chs.append(c)}
         d.querySelector(".bkh").onclick=()=>{d.classList.toggle("open");d.querySelector(".bkh").setAttribute("aria-expanded",d.classList.contains("open"))};
         body.append(d)});
@@ -504,6 +556,41 @@ $("confYes").onclick=()=>{
   persist();formStart=undefined;formCfg=undefined;formPlan=null;render();$("conf").classList.remove("show");
   clean("Progresso zerado. O plano recomeça quando você marcar o primeiro capítulo ou informar uma data de início.");window.scrollTo({top:0,behavior:"smooth"})};
 const priorCount=()=>Object.entries(state.prior).reduce((a,[id,l])=>a+l.filter(k=>state.reads[id]&&state.reads[id][k]).length,0);
+
+const TR={nbv:{name:"Nova Bíblia Viva",cred:'Biblica® Open Nova Bíblia Viva™ Copyright © 2007, 2010 by Biblica, Inc. “Biblica” é uma marca registrada na Oficina de Patentes e Marcas dos Estados Unidos por Biblica, Inc. Usado com permissão. Licença <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. O original está disponível gratuitamente em <a href="https://www.biblica.com" target="_blank" rel="noopener">biblica.com</a> e <a href="https://open.bible" target="_blank" rel="noopener">open.bible</a>. Neste app, as notas de rodapé foram omitidas; o texto bíblico não foi alterado.'},
+blivre:{name:"Bíblia Livre",cred:'Bíblia Livre (BLIVRE), Copyright © Diego Santos, Mario Sérgio e Marco Teles, <a href="http://sites.google.com/site/biblialivre/" target="_blank" rel="noopener">sites.google.com/site/biblialivre</a>, fevereiro de 2018. Licença <a href="https://creativecommons.org/licenses/by/3.0/br/" target="_blank" rel="noopener">Creative Commons Atribuição 3.0 Brasil</a>. Reprodução permitida desde que mencionados fonte e autores. Neste app, as referências cruzadas e notas foram omitidas.'}};
+const RKEY="leitura-biblia-leitor";
+let rs={tr:"nbv",fs:19};try{const o=JSON.parse(localStorage.getItem(RKEY)||"{}");if(TR[o.tr])rs.tr=o.tr;if(o.fs>=14&&o.fs<=30)rs.fs=o.fs}catch(e){}
+const saveRs=()=>{try{localStorage.setItem(RKEY,JSON.stringify(rs))}catch(e){}};
+const cacheTxt=new Map();let cur=null,rOpen=false;
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function getBook(tr,id){const k=tr+"/"+id;if(!cacheTxt.has(k))cacheTxt.set(k,fetch(`${k}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{cacheTxt.delete(k);throw e}));return cacheTxt.get(k)}
+function seqIndex(id,k){return seq.findIndex(([b,c])=>b.id===id&&c===k)}
+async function showChapter(){
+  const {id,k}=cur,b=books.find(x=>x.id===id);
+  $("rtitle").textContent=`${b.n} ${k}`;
+  $("tNbv").classList.toggle("on",rs.tr==="nbv");$("tBl").classList.toggle("on",rs.tr==="blivre");
+  $("tNbv").setAttribute("aria-selected",rs.tr==="nbv");$("tBl").setAttribute("aria-selected",rs.tr==="blivre");
+  document.documentElement.style.setProperty("--rfs",rs.fs+"px");
+  const on=isRead(b,k);$("rMark").textContent=on?"Lido ✓ · Próximo ›":"Marcar como lido ›";$("rMark").classList.toggle("done",on);
+  $("rin").innerHTML=`<p class="muted" style="font:15px Figtree,sans-serif">Carregando…</p>`;
+  const want=JSON.stringify([rs.tr,id,k]);
+  try{const data=await getBook(rs.tr,id);if(JSON.stringify([rs.tr,cur.id,cur.k])!==want)return;
+    const ch=data[k-1]||[];
+    $("rin").innerHTML=ch.map(e=>e[0]==="#"?`<h4>${esc(e[1])}</h4>`:(e[1]?`<p${e[2]?' class="q"':''}><sup>${esc(e[0])}</sup>${esc(e[1]).replace(/\n/g,"<br>")}</p>`:"")).join("")+`<div class="rcred">${TR[rs.tr].cred}</div>`;
+  }catch(e){$("rin").innerHTML=`<p style="font:15px Figtree,sans-serif">Não foi possível carregar este capítulo. Verifique a internet e tente de novo.</p>`}
+  $("rtext").scrollTop=0;
+}
+function openReader(id,k){cur={id,k};if(!rOpen){rOpen=true;$("reader").classList.add("show");document.body.style.overflow="hidden";try{history.pushState({reader:1},"")}catch(e){}}showChapter()}
+function closeReader(fromPop){if(!rOpen)return;rOpen=false;$("reader").classList.remove("show");document.body.style.overflow="";if(!fromPop){try{history.back()}catch(e){}}}
+window.addEventListener("popstate",()=>closeReader(true));
+function step(d){const i=seqIndex(cur.id,cur.k),n=(i+d+seq.length)%seq.length;cur={id:seq[n][0].id,k:seq[n][1]};showChapter()}
+$("rClose").onclick=()=>closeReader(false);
+$("rPrev").onclick=()=>step(-1);$("rNext").onclick=()=>step(1);
+$("rMark").onclick=()=>{const b=books.find(x=>x.id===cur.id);if(!isRead(b,cur.k))toggle(b,cur.k);step(1)};
+$("tNbv").onclick=()=>{rs.tr="nbv";saveRs();showChapter()};$("tBl").onclick=()=>{rs.tr="blivre";saveRs();showChapter()};
+$("rMinus").onclick=()=>{rs.fs=Math.max(14,rs.fs-1);saveRs();document.documentElement.style.setProperty("--rfs",rs.fs+"px")};
+$("rPlus").onclick=()=>{rs.fs=Math.min(30,rs.fs+1);saveRs();document.documentElement.style.setProperty("--rfs",rs.fs+"px")};
 
 load();
 build(state.plan||"mateus");
