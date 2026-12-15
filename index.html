@@ -579,7 +579,8 @@ async function showChapter(){
   const want=JSON.stringify([rs.tr,id,k]);
   try{const data=await getBook(rs.tr,id);if(JSON.stringify([rs.tr,cur.id,cur.k])!==want)return;
     const ch=data[k-1]||[];
-    $("rin").innerHTML=ch.map(e=>e[0]==="#"?`<h4>${esc(e[1])}</h4>`:(e[1]?`<p${e[2]?' class="q"':''}><sup>${esc(e[0])}</sup>${esc(e[1]).replace(/\n/g,"<br>")}</p>`:"")).join("")+`<div class="rcred">${TR[rs.tr].cred}</div>`;
+    const clean=t=>t.replace(/\n[^\n]*\n<\n\d+\n>\s*$/,"").trim();
+    $("rin").innerHTML=ch.map(e=>e[0]==="#"?`<h4>${esc(e[1])}</h4>`:(clean(e[1])?`<p${e[2]?' class="q"':''}><sup>${esc(e[0])}</sup>${esc(clean(e[1])).replace(/\n/g,"<br>")}</p>`:"")).join("")+`<div class="rcred">${TR[rs.tr].cred}</div>`;
   }catch(e){$("rin").innerHTML=`<p style="font:15px Figtree,sans-serif">Não foi possível carregar este capítulo. Verifique a internet e tente de novo.</p>`}
   $("rtext").scrollTop=0;
 }
