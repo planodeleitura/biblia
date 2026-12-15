@@ -149,7 +149,7 @@ header h1{font-size:clamp(26px,5vw,38px)}
 .pl b{display:block;font-size:17px}.pl span{display:block;font-size:14px;color:var(--mute);margin-top:2px;white-space:pre-line}
 .pl.on{border-color:var(--wine);background:var(--wine2)}
 .pl.on b::after{content:" ✓";color:var(--wine)}
-#pick{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;padding:32px 16px;display:none}
+#pick{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;padding:calc(32px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));display:none}
 #pick.show{display:block}
 #pick>div{max-width:520px;margin:0 auto}
 #pick h1{font-size:30px;margin-bottom:8px}
@@ -186,7 +186,7 @@ h3{font-size:16px;margin:18px 0 10px}
 .sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .dirty{color:var(--warn)!important;font-weight:600}
 .zero{display:block;width:100%;margin-top:28px;min-height:50px;border-radius:14px;border:2px solid var(--warn);background:none;color:var(--warn);font-weight:700;font-size:16px}
-#conf{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:none;place-items:center;padding:20px}
+#conf{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:none;place-items:center;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
 #conf.show{display:grid}
 #conf>div{background:var(--card);color:var(--ink);border-radius:18px;padding:22px;max-width:380px;width:100%}
 #conf h3{font:700 20px Literata,serif;margin:0 0 8px}
@@ -372,7 +372,7 @@ function render(){
   [...shownRead,...shownUn].forEach(([b,k])=>{const on=isRead(b,k);const bt=document.createElement("button");bt.className="nx"+(on?" on":"");bt.innerHTML=`<i>${on?"✓":""}</i><span></span>`;bt.querySelector("span").textContent=`${b.n} ${k}`;if(on){const s=document.createElement("small");s.textContent="lido hoje";bt.querySelector("span").append(s)}bt.onclick=()=>toggle(b,k);$("next").append(bt)});
   const un=shownUn;
   $("markAll").disabled=!un.length;
-  $("markAll").textContent=un.length?`Marcar ${range(un)} como lidos`:"Tudo lido";
+  $("markAll").textContent=un.length?`Marcar ${range(un)} como ${un.length===1?"lido":"lidos"}`:"Tudo lido";
   $("markAll").onclick=()=>{un.forEach(([b,k])=>{state.reads[b.id]={...state.reads[b.id],[k]:iso(today())}});persist();render()};
   const avg=el&&read?read/el:0,prev=addD(base,days-1);
   const s=[
