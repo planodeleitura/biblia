@@ -414,7 +414,8 @@ function render(){
   const unread=seq.filter(([b,k])=>!isRead(b,k));
   const todays=start&&el<=days?seq.slice(cum(el-1),cum(el)):[];
   $("planned").textContent=todays.length?`Previsto no calendário para hoje (${isWE(t)?"fim de semana":"dia útil"}): ${range(todays)}`:"";
-  const readToday=seq.filter(([b,k])=>state.reads[b.id][k]===iso(t));
+  const fi=seq.findIndex(([b,k])=>!isRead(b,k)),readToday=[];
+  for(let i=(fi<0?seq.length:fi)-1;i>=0;i--){const [b,k]=seq[i];if(state.reads[b.id][k]===iso(t))readToday.unshift(seq[i]);else break}
   const nx=Math.min(20,Math.max(1,todayTarget||(DURS[key].wd)));
   const r=readToday.length,shownRead=r<nx?readToday:readToday.slice(-nx),shownUn=unread.slice(0,r<nx?nx-r:nx);
   $("next").innerHTML="";
@@ -568,21 +569,26 @@ const cacheTxt=new Map();let cur=null,rOpen=false;
 const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function getBook(tr,id){const k=tr+"/"+id;if(!cacheTxt.has(k))cacheTxt.set(k,fetch(`${k}.json`).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{cacheTxt.delete(k);throw e}));return cacheTxt.get(k)}
 function seqIndex(id,k){return seq.findIndex(([b,c])=>b.id===id&&c===k)}
-async function showChapter(){
+async function showChapter(keep){
   const {id,k}=cur,b=books.find(x=>x.id===id);
   $("rtitle").textContent=`${b.n} ${k}`;
   $("tNbv").classList.toggle("on",rs.tr==="nbv");$("tBl").classList.toggle("on",rs.tr==="blivre");
   $("tNbv").setAttribute("aria-selected",rs.tr==="nbv");$("tBl").setAttribute("aria-selected",rs.tr==="blivre");
   document.documentElement.style.setProperty("--rfs",rs.fs+"px");
   const on=isRead(b,k);$("rMark").textContent=on?"Lido ✓ · Próximo ›":"Marcar como lido ›";$("rMark").classList.toggle("done",on);
-  $("rin").innerHTML=`<p class="muted" style="font:15px Figtree,sans-serif">Carregando…</p>`;
+  let anchor=null;
+  if(keep){const box=$("rtext"),top=box.getBoundingClientRect().top;
+    for(const el of $("rin").querySelectorAll("[data-v]")){const r=el.getBoundingClientRect();if(r.bottom>top+4){anchor={v:+el.dataset.v,off:r.top-top};break}}}
+  if(!keep)$("rin").innerHTML=`<p class="muted" style="font:15px Figtree,sans-serif">Carregando…</p>`;
   const want=JSON.stringify([rs.tr,id,k]);
   try{const data=await getBook(rs.tr,id);if(JSON.stringify([rs.tr,cur.id,cur.k])!==want)return;
     const ch=data[k-1]||[];
     const clean=t=>t.replace(/\n[^\n]*\n<\n\d+\n>\s*$/,"").trim();
-    $("rin").innerHTML=ch.map(e=>e[0]==="#"?`<h4>${esc(e[1])}</h4>`:(clean(e[1])?`<p${e[2]?' class="q"':''}><sup>${esc(e[0])}</sup>${esc(clean(e[1])).replace(/\n/g,"<br>")}</p>`:"")).join("")+`<div class="rcred">${TR[rs.tr].cred}</div>`;
+    $("rin").innerHTML=ch.map(e=>e[0]==="#"?`<h4>${esc(e[1])}</h4>`:(clean(e[1])?`<p data-v="${parseInt(e[0])||0}"${e[2]?' class="q"':''}><sup>${esc(e[0])}</sup>${esc(clean(e[1])).replace(/\n/g,"<br>")}</p>`:"")).join("")+`<div class="rcred">${TR[rs.tr].cred}</div>`;
   }catch(e){$("rin").innerHTML=`<p style="font:15px Figtree,sans-serif">Não foi possível carregar este capítulo. Verifique a internet e tente de novo.</p>`}
-  $("rtext").scrollTop=0;
+  if(anchor){const els=[...$("rin").querySelectorAll("[data-v]")];let el=null;for(const x of els){if(+x.dataset.v<=anchor.v)el=x;else break}
+    if(el){const box=$("rtext");box.scrollTop+=el.getBoundingClientRect().top-box.getBoundingClientRect().top-anchor.off;return}}
+  if(!keep)$("rtext").scrollTop=0;
 }
 function openReader(id,k){cur={id,k};if(!rOpen){rOpen=true;$("reader").classList.add("show");document.body.style.overflow="hidden";try{history.pushState({reader:1},"")}catch(e){}}showChapter()}
 function closeReader(fromPop){if(!rOpen)return;rOpen=false;$("reader").classList.remove("show");document.body.style.overflow="";if(!fromPop){try{history.back()}catch(e){}}}
@@ -591,7 +597,7 @@ function step(d){const i=seqIndex(cur.id,cur.k),n=(i+d+seq.length)%seq.length;cu
 $("rClose").onclick=()=>closeReader(false);
 $("rPrev").onclick=()=>step(-1);$("rNext").onclick=()=>step(1);
 $("rMark").onclick=()=>{const b=books.find(x=>x.id===cur.id);if(!isRead(b,cur.k))toggle(b,cur.k);step(1)};
-$("tNbv").onclick=()=>{rs.tr="nbv";saveRs();showChapter()};$("tBl").onclick=()=>{rs.tr="blivre";saveRs();showChapter()};
+$("tNbv").onclick=()=>{if(rs.tr==="nbv")return;rs.tr="nbv";saveRs();showChapter(true)};$("tBl").onclick=()=>{if(rs.tr==="blivre")return;rs.tr="blivre";saveRs();showChapter(true)};
 $("rMinus").onclick=()=>{rs.fs=Math.max(14,rs.fs-1);saveRs();document.documentElement.style.setProperty("--rfs",rs.fs+"px")};
 $("rPlus").onclick=()=>{rs.fs=Math.min(30,rs.fs+1);saveRs();document.documentElement.style.setProperty("--rfs",rs.fs+"px")};
 
