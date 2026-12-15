@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:search" content="App pessoal de acompanhamento de um plano de leitura da Bíblia inteira em ordem própria, com prazo escolhido pela pessoa, começando por Gênesis ou por Mateus. Mostra o progresso em um anel, os próximos capítulos para marcar, um calendário com os dias de leitura, o ritmo e a previsão de término, e o avanço por grupo de livros (Pentateuco, Evangelhos etc.). Parece um aplicativo de hábito ou tracker de leitura.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f4f1,#141012);--card:light-dark(#ffffff,#1f191c);--ink:light-dark(#221a1d,#f1e9ec);--mute:light-dark(#6d6266,#b3a6ab);--line:light-dark(#e6e0dc,#352c30);--wine:#6b1f33;--wine2:light-dark(#f3e3e7,#3a1b24);--gold:#d9a521;--ok:light-dark(#2f7d4f,#62c18a);--okbg:light-dark(#dff1e6,#173524);--warn:light-dark(#a6402a,#f08a6f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -37,7 +37,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <style>
 header{background:var(--wine);color:#fff;padding:calc(28px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 34px calc(16px + env(safe-area-inset-left))}
 .hd{max-width:760px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
-.ring{width:132px;height:132px;position:relative}
+.ring{width:132px;height:132px;position:relative;flex:none}
+.top{display:flex;align-items:center;gap:16px}
+.gob{border:0;border-radius:14px;background:#d9a521;color:#2a1a08;font:700 16px Figtree,sans-serif;padding:12px 18px;min-height:48px;cursor:pointer}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring b{position:absolute;inset:0;display:grid;place-items:center;font:700 30px Literata,serif}
 header h1{font-size:clamp(26px,5vw,38px)}
@@ -50,7 +52,7 @@ header h1{font-size:clamp(26px,5vw,38px)}
 </style>
 <header>
   <div class="hd">
-    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#d9a521" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><b id="pct">0%</b></div>
+    <div class="top"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="12"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="#d9a521" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg><b id="pct">0%</b></div><button class="gob" id="goBible">Ir para a Bíblia</button></div>
     <div>
       <h1>Minha leitura da Bíblia</h1>
       <div class="big" id="cnt"></div>
@@ -249,7 +251,7 @@ h3{font-size:16px;margin:18px 0 10px}
 .rtabs button{flex:1;min-height:40px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Figtree,sans-serif}
 .rtabs button.on{background:var(--wine);border-color:var(--wine);color:#fff}
 #rtext{flex:1;overflow:auto;padding:18px calc(20px + env(safe-area-inset-right)) 28px calc(20px + env(safe-area-inset-left));-webkit-overflow-scrolling:touch}
-#rtext .in{max-width:680px;margin:0 auto;font:var(--rfs,19px)/1.65 Literata,Georgia,serif}
+#rtext .in{max-width:680px;margin:0 auto;font:400 var(--rfs,19px)/1.65 Literata,Georgia,serif;-webkit-font-smoothing:antialiased}
 #rtext h4{font:600 15px Figtree,sans-serif;color:var(--mute);margin:18px 0 6px;font-style:italic}
 #rtext p{margin:0 0 .55em}
 #rtext p.q{padding-left:1.2em}
@@ -592,6 +594,7 @@ $("tNbv").onclick=()=>{rs.tr="nbv";saveRs();showChapter()};$("tBl").onclick=()=>
 $("rMinus").onclick=()=>{rs.fs=Math.max(14,rs.fs-1);saveRs();document.documentElement.style.setProperty("--rfs",rs.fs+"px")};
 $("rPlus").onclick=()=>{rs.fs=Math.min(30,rs.fs+1);saveRs();document.documentElement.style.setProperty("--rfs",rs.fs+"px")};
 
+$("goBible").onclick=()=>{const u=seq.find(([b,k])=>!isRead(b,k))||seq[0];openReader(u[0].id,u[1])};
 load();
 build(state.plan||"mateus");
 render();
