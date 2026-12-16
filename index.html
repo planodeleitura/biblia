@@ -571,7 +571,7 @@ function renderGroups(){
     w.querySelector(".gph span").textContent=`${r}/${tot} · ${Math.round(r/tot*100)}%`;
     w.querySelector(".gph .bar i").style.width=(r/tot*100)+"%";w.classList.toggle("done",r>=tot)});
   const nu=seq.find(([b,k])=>!isRead(b,k)),curB=nu?nu[0].id:null;
-  books.forEach(b=>{const d=$("bk-"+b.id),r=nRead(b);d.querySelector(".bkact").hidden=b.id!==curB;
+  books.forEach(b=>{const d=$("bk-"+b.id),r=nRead(b);
     d.querySelector(".bkh span").textContent=`${r}/${b.c} · ${Math.round(r/b.c*100)}%`;d.querySelector(".bkh .bar i").style.width=(r/b.c*100)+"%";
     d.classList.toggle("done",r>=b.c);
     d.querySelectorAll(".ch").forEach((c,i)=>{const on=isRead(b,i+1);c.classList.toggle("on",on);c.setAttribute("aria-pressed",on)})});
@@ -719,7 +719,7 @@ let tutOpened=null;
 function tutSteps(){
   const s=[
     {t:"Marque sua leitura",x:"Toque no círculo para marcar o capítulo como lido. Toque em “Ler” para abrir o texto.",el:()=>document.querySelector("#next .nx")},
-    {t:"Grupos de livros",x:"Em “Grupos”, toque num grupo e depois num livro. Toque num capítulo para marcar ou desmarcar como lido. No livro da sua leitura atual, use “Ler” para escolher o capítulo e abrir o texto.",
+    {t:"Grupos de livros",x:"Em “Grupos”, toque num grupo e depois num livro. Toque num capítulo para marcar ou desmarcar como lido. Use “Ler” para escolher o capítulo e abrir o texto.",
      el:()=>{const g=document.querySelector("#groups .gp"),bk=g&&g.querySelector(".bk");if(g&&bk){tutOpened={g,bk,gWas:g.classList.contains("open"),bWas:bk.classList.contains("open")};g.classList.add("open");bk.classList.add("open")}if(!bk)return g;const chs=bk.querySelectorAll(".ch");return [bk.querySelector(".bkh"),bk.querySelector(".bkact"),chs[Math.min(chs.length,12)-1]]}},
     {t:"Já começou antes?",x:"Use “Já comecei” para informar o que você já leu e quando começou.",el:()=>{const b=$("goStart");return b&&!b.hidden?b:$("inicio")}}];
   if(!standalone)s.push({t:"Instale na tela inicial",x:isIOS?"No Safari, toque em Compartilhar (o quadrado com a seta) e depois em “Adicionar à Tela de Início”.":isAndroid?"No Chrome, toque em ⋮ e depois em “Instalar app” ou “Adicionar à tela inicial”.":"No navegador do seu celular, use a opção “Adicionar à tela inicial” para ter o app sempre à mão.",el:null});
