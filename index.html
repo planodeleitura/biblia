@@ -16,7 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f4f1,#141012);--card:light-dark(#ffffff,#1f191c);--ink:light-dark(#221a1d,#f1e9ec);--mute:light-dark(#6d6266,#b3a6ab);--line:light-dark(#e6e0dc,#352c30);--wine:#6b1f33;--wine2:light-dark(#f3e3e7,#3a1b24);--gold:#d9a521;--ok:light-dark(#2f7d4f,#62c18a);--okbg:light-dark(#dff1e6,#173524);--warn:light-dark(#a6402a,#f08a6f)}
+:root{color-scheme:light dark;--bg:#f6f4f1;--card:#ffffff;--ink:#221a1d;--mute:#6d6266;--line:#e6e0dc;--wine:#6b1f33;--wine2:#f3e3e7;--gold:#d9a521;--ok:#2f7d4f;--okbg:#dff1e6;--warn:#a6402a;--soft:#f6e3b3}
+@media (prefers-color-scheme:dark){:root{--bg:#141012;--card:#1f191c;--ink:#f1e9ec;--mute:#b3a6ab;--line:#352c30;--wine2:#3a1b24;--ok:#62c18a;--okbg:#173524;--warn:#f08a6f;--soft:#4a3a12}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -36,7 +37,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 
 <style>
 header{background:var(--wine);color:#fff;padding:calc(28px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 34px calc(16px + env(safe-area-inset-left))}
-.hd{max-width:760px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
+.hd{max-width:760px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;justify-items:start}
 .ring{width:132px;height:132px;position:relative;flex:none}
 .top{display:flex;align-items:center;gap:16px}
 .gob{border:0;border-radius:14px;background:#d9a521;color:#2a1a08;font:700 16px Figtree,sans-serif;padding:12px 18px;min-height:48px;cursor:pointer}
@@ -48,7 +49,7 @@ header h1{font-size:clamp(26px,5vw,38px)}
 .sub{font-size:14px;opacity:.8;margin-top:8px}
 .go{border:0;background:#d9a521;color:#2a1a08;cursor:pointer;margin-left:4px;min-height:36px}
 #note{font-size:13px;opacity:.85;margin-top:6px}
-@media(max-width:420px){.hd{grid-template-columns:1fr;justify-items:start}.ring{width:112px;height:112px}}
+@media(max-width:420px){.ring{width:112px;height:112px}}
 </style>
 <header>
   <div class="hd">
@@ -109,7 +110,7 @@ header h1{font-size:clamp(26px,5vw,38px)}
 .cal .w{font-size:12px;color:var(--mute);text-align:center}
 .d{aspect-ratio:1;border-radius:10px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;color:var(--mute);border:1px solid transparent}
 .d em{font-style:normal;font-weight:700;font-size:12px}
-.d.l1{background:light-dark(#f6e3b3,#4a3a12);color:var(--ink)}
+.d.l1{background:var(--soft);color:var(--ink)}
 .d.l3{background:var(--wine);color:#fff}
 .d.today{border-color:var(--gold);border-width:2px}
 .d.out{opacity:.35}
@@ -121,7 +122,7 @@ header h1{font-size:clamp(26px,5vw,38px)}
   <div class="card">
     <div class="calhd"><button class="nav" id="prev" aria-label="Mês anterior">‹</button><b id="month"></b><button class="nav" id="nextm" aria-label="Próximo mês">›</button></div>
     <div class="cal" id="cal"></div>
-    <div class="legend"><span style="--c:light-dark(#f6e3b3,#4a3a12)" id="lg1"></span><span style="--c:#6b1f33" id="lg2"></span></div>
+    <div class="legend"><span style="--c:var(--soft)" id="lg1"></span><span style="--c:#6b1f33" id="lg2"></span></div>
   </div>
 </section>
 
@@ -252,6 +253,7 @@ h3{font-size:16px;margin:18px 0 10px}
 .rtabs button.on{background:var(--wine);border-color:var(--wine);color:#fff}
 #rtext{flex:1;overflow:auto;padding:18px calc(20px + env(safe-area-inset-right)) 28px calc(20px + env(safe-area-inset-left));-webkit-overflow-scrolling:touch}
 #rtext .in{max-width:680px;margin:0 auto;font:400 var(--rfs,19px)/1.65 Literata,Georgia,serif;-webkit-font-smoothing:antialiased}
+@media (min-width:700px){#rtext .in{max-width:620px}}
 #rtext h4{font:600 15px Figtree,sans-serif;color:var(--mute);margin:18px 0 6px;font-style:italic}
 #rtext p{margin:0 0 .55em}
 #rtext p.q{padding-left:1.2em}
@@ -563,7 +565,8 @@ const priorCount=()=>Object.entries(state.prior).reduce((a,[id,l])=>a+l.filter(k
 const TR={nbv:{name:"Nova Bíblia Viva",cred:'Biblica® Open Nova Bíblia Viva™ Copyright © 2007, 2010 by Biblica, Inc. “Biblica” é uma marca registrada na Oficina de Patentes e Marcas dos Estados Unidos por Biblica, Inc. Usado com permissão. Licença <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. O original está disponível gratuitamente em <a href="https://www.biblica.com" target="_blank" rel="noopener">biblica.com</a> e <a href="https://open.bible" target="_blank" rel="noopener">open.bible</a>. Neste app, as notas de rodapé foram omitidas; o texto bíblico não foi alterado.'},
 blivre:{name:"Bíblia Livre",cred:'Bíblia Livre (BLIVRE), Copyright © Diego Santos, Mario Sérgio e Marco Teles, <a href="http://sites.google.com/site/biblialivre/" target="_blank" rel="noopener">sites.google.com/site/biblialivre</a>, fevereiro de 2018. Licença <a href="https://creativecommons.org/licenses/by/3.0/br/" target="_blank" rel="noopener">Creative Commons Atribuição 3.0 Brasil</a>. Reprodução permitida desde que mencionados fonte e autores. Neste app, as referências cruzadas e notas foram omitidas.'}};
 const RKEY="leitura-biblia-leitor";
-let rs={tr:"nbv",fs:19};try{const o=JSON.parse(localStorage.getItem(RKEY)||"{}");if(TR[o.tr])rs.tr=o.tr;if(o.fs>=14&&o.fs<=30)rs.fs=o.fs}catch(e){}
+const isTab=Math.min(screen.width,screen.height)>=600;
+let rs={tr:"nbv",fs:isTab?22:19};try{const o=JSON.parse(localStorage.getItem(RKEY)||"{}");if(TR[o.tr])rs.tr=o.tr;if(o.fs>=14&&o.fs<=30)rs.fs=o.fs}catch(e){}
 const saveRs=()=>{try{localStorage.setItem(RKEY,JSON.stringify(rs))}catch(e){}};
 const cacheTxt=new Map();let cur=null,rOpen=false;
 const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
