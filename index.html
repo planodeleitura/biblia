@@ -81,7 +81,7 @@ header h1{font-size:clamp(26px,5vw,38px)}
 .nx.on{background:var(--okbg);border-color:transparent}.nx.on i{background:var(--ok);border-color:var(--ok)}
 .nx small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
 .lerb{height:44px;border-radius:10px;border:0;background:var(--wine);color:#fff;font-weight:700;font-size:15px;padding:0 8px}
-.bkact,.bked,.bksv{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bkact,.bked,.bksv{grid-column:1/-1;display:grid;grid-template-columns:1fr;gap:8px}
 .mkb{height:44px;border-radius:10px;border:1px solid var(--wine);background:none;color:var(--ink);font-weight:700;font-size:15px}
 .bk.edit .mkb{background:var(--wine2)}
 .bked{grid-template-columns:1fr auto;align-items:center;font-size:14px;color:var(--mute)}
@@ -161,7 +161,7 @@ header h1{font-size:clamp(26px,5vw,38px)}
 </style>
 <section>
   <h2>Grupos</h2>
-  <p class="muted" style="margin:-6px 0 12px;font-size:14px">Toque em um grupo para ver os livros e em um capítulo para ler. Para marcar capítulos como lidos, use “Marcar como lido”.</p>
+  <p class="muted" style="margin:-6px 0 12px;font-size:14px">Toque em um grupo para ver os livros. Toque em um capítulo para marcar ou desmarcar como lido, ou use “Ler” para abrir o livro.</p>
   <div id="groups"></div>
 </section>
 
@@ -275,13 +275,36 @@ h3{font-size:16px;margin:18px 0 10px}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) #rtext sup{color:#e8b4c2}}
 .rcred{font:13px/1.5 Figtree,sans-serif;color:var(--mute);margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
 .rcred a{color:inherit}
-.rfoot{display:flex;gap:8px;align-items:center;padding:10px calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));border-top:1px solid var(--line);background:var(--card)}
+.rfoot{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px calc(12px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));border-top:1px solid var(--line);background:var(--card)}
 .rfoot .nav{width:48px;height:48px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px}
 .rfoot .main{flex:1;min-height:48px;border-radius:12px;border:0;background:var(--wine);color:#fff;font:700 15px Figtree,sans-serif;padding:0 10px}
 .rfoot .main.done{background:var(--ok)}
 </style>
+<style>
+#bib{position:fixed;inset:0;z-index:14;background:var(--bg);display:none;flex-direction:column}
+#bib.show{display:flex}
+#bibBody{flex:1;overflow:auto;padding:16px calc(16px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+#bibBody .wrap{max-width:720px;margin:0 auto}
+.tst{font:700 20px Literata,serif;margin:6px 0 10px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;margin-bottom:12px}
+.bt{height:54px;border-radius:12px;border:0;font:700 16px Figtree,sans-serif;color:#fff;cursor:pointer;background:var(--gc)}
+.bt.lt{color:#22161a}
+.glg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute);margin:0 0 22px}
+.glg span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--gc)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
+.cgrid button{height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 17px Figtree,sans-serif;cursor:pointer}
+.cgrid button.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.bnote{font-size:14px;color:var(--mute);margin:0 0 14px}
+#rtitle{cursor:pointer}
+#rtitle::after{content:" ▾";font-size:.7em;opacity:.8}
+</style>
+<div id="bib" role="dialog" aria-modal="true" aria-labelledby="bibT">
+  <div class="rbar"><button id="bibBack" aria-label="Voltar">‹ Voltar</button><h3 id="bibT"></h3></div>
+  <div id="bibBody"><div class="wrap" id="bibIn"></div></div>
+</div>
+
 <div id="reader" role="dialog" aria-modal="true" aria-labelledby="rtitle">
-  <div class="rbar"><button id="rClose" aria-label="Voltar">‹ Voltar</button><h3 id="rtitle"></h3><button class="fs" id="rMinus" aria-label="Diminuir letra">A−</button><button class="fs" id="rPlus" aria-label="Aumentar letra">A+</button></div>
+  <div class="rbar"><button id="rClose" aria-label="Voltar">‹ Voltar</button><h3 id="rtitle" role="button" tabindex="0" aria-label="Escolher capítulo"></h3><button class="fs" id="rMinus" aria-label="Diminuir letra">A−</button><button class="fs" id="rPlus" aria-label="Aumentar letra">A+</button></div>
   <div class="rtabs" role="tablist"><button id="tBl" role="tab">Bíblia Livre</button><button id="tNbv" role="tab">Nova Bíblia Viva</button></div>
   <div id="rtext"><div class="in" id="rin"></div></div>
   <div class="rfoot"><button class="nav" id="rPrev" aria-label="Capítulo anterior">‹</button><button class="main" id="rMark"></button><button class="nav" id="rNext" aria-label="Próximo capítulo">›</button></div>
@@ -535,22 +558,11 @@ function renderGroups(){
         d.innerHTML=`<button class="bkh" aria-expanded="false"><b></b><span></span><div class="bar"><i></i></div></button><div class="chs"></div>`;
         d.querySelector("b").textContent=b.n;
         const chs=d.querySelector(".chs");
-        const act=document.createElement("div");act.className="bkact";act.innerHTML=`<button class="lerb"></button><button class="mkb">Marcar como lido</button>`;
+        const act=document.createElement("div");act.className="bkact";act.innerHTML=`<button class="lerb"></button>`;
         act.querySelector(".lerb").textContent=`Ler ${b.n}`;
-        act.querySelector(".lerb").onclick=()=>{const u=Array.from({length:b.c},(_,i)=>i+1).find(k=>!isRead(b,k))||1;openReader(b.id,u)};
-        act.querySelector(".mkb").onclick=()=>{if(editSel.has(b.id))editSel.delete(b.id);else editSel.set(b.id,new Set(Array.from({length:b.c},(_,i)=>i+1).filter(k=>isRead(b,k))));renderGroups()};
+        act.querySelector(".lerb").onclick=()=>openBib("plan","chapters",b.id);
         chs.append(act);
-        const ed=document.createElement("div");ed.className="bked";ed.innerHTML=`<span>Toque nos capítulos para marcar ou desmarcar.</span><button class="all2">Marcar todos</button>`;
-        ed.querySelector(".all2").onclick=()=>{const s=editSel.get(b.id);if(!s)return;if(s.size===b.c)s.clear();else for(let k=1;k<=b.c;k++)s.add(k);renderGroups()};
-        chs.append(ed);
-        for(let k=1;k<=b.c;k++){const c=document.createElement("button");c.className="ch";c.textContent=k;c.setAttribute("aria-label",`${b.n} ${k}`);
-          c.onclick=()=>{const s=editSel.get(b.id);if(s){s.has(k)?s.delete(k):s.add(k);renderGroups()}else openReader(b.id,k)};chs.append(c)}
-        const sv=document.createElement("div");sv.className="bksv";sv.innerHTML=`<button class="cn">Cancelar</button><button class="sv">Salvar</button>`;
-        sv.querySelector(".cn").onclick=()=>{editSel.delete(b.id);renderGroups()};
-        sv.querySelector(".sv").onclick=()=>{const s=editSel.get(b.id);if(!s)return;const r={...state.reads[b.id]},td=iso(today());
-          for(let k=1;k<=b.c;k++){if(s.has(k)&&!r[k])r[k]=td;else if(!s.has(k)&&r[k]){delete r[k];if(state.prior[b.id])state.prior[b.id]=state.prior[b.id].filter(x=>x!==k)}}
-          state.reads[b.id]=r;editSel.delete(b.id);persist();render()};
-        chs.append(sv);
+        for(let k=1;k<=b.c;k++){const c=document.createElement("button");c.className="ch";c.textContent=k;c.setAttribute("aria-label",`${b.n} ${k}`);c.onclick=()=>toggle(b,k);chs.append(c)}
         d.querySelector(".bkh").onclick=()=>{d.classList.toggle("open");d.querySelector(".bkh").setAttribute("aria-expanded",d.classList.contains("open"))};
         body.append(d)});
       box.append(w)});
@@ -558,12 +570,11 @@ function renderGroups(){
   G.forEach(g=>{const w=$("gp-"+g.k),tot=g.books.reduce((a,b)=>a+b.c,0),r=g.books.reduce((a,b)=>a+nRead(b),0);
     w.querySelector(".gph span").textContent=`${r}/${tot} · ${Math.round(r/tot*100)}%`;
     w.querySelector(".gph .bar i").style.width=(r/tot*100)+"%";w.classList.toggle("done",r>=tot)});
-  books.forEach(b=>{const d=$("bk-"+b.id),r=nRead(b);
+  const nu=seq.find(([b,k])=>!isRead(b,k)),curB=nu?nu[0].id:null;
+  books.forEach(b=>{const d=$("bk-"+b.id),r=nRead(b);d.querySelector(".bkact").hidden=b.id!==curB;
     d.querySelector(".bkh span").textContent=`${r}/${b.c} · ${Math.round(r/b.c*100)}%`;d.querySelector(".bkh .bar i").style.width=(r/b.c*100)+"%";
     d.classList.toggle("done",r>=b.c);
-    const s=editSel.get(b.id);d.classList.toggle("edit",!!s);
-    if(s){const a=d.querySelector(".all2");a.textContent=s.size===b.c?"Desmarcar todos":"Marcar todos"}
-    d.querySelectorAll(".ch").forEach((c,i)=>{const on=s?s.has(i+1):isRead(b,i+1);c.classList.toggle("on",on);c.setAttribute("aria-pressed",on)})});
+    d.querySelectorAll(".ch").forEach((c,i)=>{const on=isRead(b,i+1);c.classList.toggle("on",on);c.setAttribute("aria-pressed",on)})});
 }
 
 function renderCal(){
@@ -667,6 +678,7 @@ async function getBook(tr,id){const k=tr+"/"+id;if(!cacheTxt.has(k))cacheTxt.set
 function seqIndex(id,k){return seq.findIndex(([b,c])=>b.id===id&&c===k)}
 async function showChapter(keep){
   const {id,k}=cur,b=books.find(x=>x.id===id);
+  $("rMark").hidden=rMode==="neutral";
   $("rtitle").textContent=`${b.n} ${k}`;
   $("tNbv").classList.toggle("on",rs.tr==="nbv");$("tBl").classList.toggle("on",rs.tr==="blivre");
   $("tNbv").setAttribute("aria-selected",rs.tr==="nbv");$("tBl").setAttribute("aria-selected",rs.tr==="blivre");
@@ -679,17 +691,18 @@ async function showChapter(keep){
   const want=JSON.stringify([rs.tr,id,k]);
   try{const data=await getBook(rs.tr,id);if(JSON.stringify([rs.tr,cur.id,cur.k])!==want)return;
     const ch=data[k-1]||[];
-    const clean=t=>t.replace(/\n[^\n]*\n<\n\d+\n>\s*$/,"").trim();
+    const clean=t=>t.replace(/\n[^\n]*\n<\n\d+\n>\s*$/,"").replace(/[ \u00a0]+([.,;:!?”’)])/g,"$1").trim();
     $("rin").innerHTML=ch.map(e=>e[0]==="#"?`<h4>${esc(e[1])}</h4>`:(clean(e[1])?`<p data-v="${parseInt(e[0])||0}"${e[2]?' class="q"':''}><sup>${esc(e[0])}</sup>${esc(clean(e[1])).replace(/\n/g,"<br>")}</p>`:"")).join("")+`<div class="rcred">${TR[rs.tr].cred}</div>`;
   }catch(e){$("rin").innerHTML=`<p style="font:15px Figtree,sans-serif">Não foi possível carregar este capítulo. Verifique a internet e tente de novo.</p>`}
   if(anchor){const els=[...$("rin").querySelectorAll("[data-v]")];let el=null;for(const x of els){if(+x.dataset.v<=anchor.v)el=x;else break}
     if(el){const box=$("rtext");box.scrollTop+=el.getBoundingClientRect().top-box.getBoundingClientRect().top-anchor.off;return}}
   if(!keep)$("rtext").scrollTop=0;
 }
-function openReader(id,k){cur={id,k};if(!rOpen){rOpen=true;$("reader").classList.add("show");document.body.style.overflow="hidden";try{history.pushState({reader:1},"")}catch(e){}}showChapter()}
+function openReader(id,k,mode){rMode=mode||"plan";cur={id,k};if(!rOpen){rOpen=true;$("reader").classList.add("show");document.body.style.overflow="hidden";try{history.pushState({reader:1},"")}catch(e){}}showChapter()}
 function closeReader(fromPop){if(!rOpen)return;rOpen=false;$("reader").classList.remove("show");document.body.style.overflow="";if(!fromPop){try{history.back()}catch(e){}}}
-window.addEventListener("popstate",()=>closeReader(true));
-function step(d){const i=seqIndex(cur.id,cur.k),n=(i+d+seq.length)%seq.length;cur={id:seq[n][0].id,k:seq[n][1]};showChapter()}
+let ignorePop=false;
+window.addEventListener("popstate",()=>{if(ignorePop){ignorePop=false;return}if(rOpen)closeReader(true);else if(bOpen)closeBib(true)});
+function step(d){const S=rMode==="neutral"?CSEQ:seq.map(([b,k])=>[b.id,k]);const i=S.findIndex(([id,k])=>id===cur.id&&k===cur.k),n=(i+d+S.length)%S.length;cur={id:S[n][0],k:S[n][1]};showChapter()}
 $("rClose").onclick=()=>closeReader(false);
 $("rPrev").onclick=()=>step(-1);$("rNext").onclick=()=>step(1);
 $("rMark").onclick=()=>{const b=books.find(x=>x.id===cur.id);if(!isRead(b,cur.k))toggle(b,cur.k);step(1)};
@@ -697,7 +710,7 @@ $("tNbv").onclick=()=>{if(rs.tr==="nbv")return;rs.tr="nbv";saveRs();showChapter(
 $("rMinus").onclick=()=>{rs.fs=Math.max(14,rs.fs-1);saveRs();document.documentElement.style.setProperty("--rfs",rs.fs+"px")};
 $("rPlus").onclick=()=>{rs.fs=Math.min(30,rs.fs+1);saveRs();document.documentElement.style.setProperty("--rfs",rs.fs+"px")};
 
-$("goBible").onclick=()=>{const u=seq.find(([b,k])=>!isRead(b,k))||seq[0];openReader(u[0].id,u[1])};
+$("goBible").onclick=()=>openBib("neutral","books");
 $("status").onclick=()=>$("proxima").scrollIntoView({behavior:"smooth",block:"start"});
 const standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -706,7 +719,7 @@ let tutOpened=null;
 function tutSteps(){
   const s=[
     {t:"Marque sua leitura",x:"Toque no círculo para marcar o capítulo como lido. Toque em “Ler” para abrir o texto.",el:()=>document.querySelector("#next .nx")},
-    {t:"Leia qualquer livro",x:"Fora do seu plano, você pode ler qualquer livro. Em “Grupos”, toque num grupo, depois num livro, e escolha o capítulo para abrir o texto. Para marcar capítulos como lidos, use “Marcar como lido”.",
+    {t:"Grupos de livros",x:"Em “Grupos”, toque num grupo e depois num livro. Toque num capítulo para marcar ou desmarcar como lido. No livro da sua leitura atual, use “Ler” para escolher o capítulo e abrir o texto.",
      el:()=>{const g=document.querySelector("#groups .gp"),bk=g&&g.querySelector(".bk");if(g&&bk){tutOpened={g,bk,gWas:g.classList.contains("open"),bWas:bk.classList.contains("open")};g.classList.add("open");bk.classList.add("open")}if(!bk)return g;const chs=bk.querySelectorAll(".ch");return [bk.querySelector(".bkh"),bk.querySelector(".bkact"),chs[Math.min(chs.length,12)-1]]}},
     {t:"Já começou antes?",x:"Use “Já comecei” para informar o que você já leu e quando começou.",el:()=>{const b=$("goStart");return b&&!b.hidden?b:$("inicio")}}];
   if(!standalone)s.push({t:"Instale na tela inicial",x:isIOS?"No Safari, toque em Compartilhar (o quadrado com a seta) e depois em “Adicionar à Tela de Início”.":isAndroid?"No Chrome, toque em ⋮ e depois em “Instalar app” ou “Adicionar à tela inicial”.":"No navegador do seu celular, use a opção “Adicionar à tela inicial” para ter o app sempre à mão.",el:null});
@@ -714,7 +727,7 @@ function tutSteps(){
   return s;
 }
 let tutI=0,tutS=[],tutEl=null;
-function rectOf(e){const a=(Array.isArray(e)?e:[e]).filter(Boolean).map(x=>x.getBoundingClientRect());const l=Math.min(...a.map(r=>r.left)),t=Math.min(...a.map(r=>r.top)),rr=Math.max(...a.map(r=>r.right)),b=Math.max(...a.map(r=>r.bottom));return{left:l,top:t,right:rr,bottom:b,width:rr-l,height:b-t}}
+function rectOf(e){const a=(Array.isArray(e)?e:[e]).filter(Boolean).map(x=>x.getBoundingClientRect()).filter(r=>r.width&&r.height);if(!a.length)return{left:0,top:0,right:0,bottom:0,width:0,height:0};const l=Math.min(...a.map(r=>r.left)),t=Math.min(...a.map(r=>r.top)),rr=Math.max(...a.map(r=>r.right)),b=Math.max(...a.map(r=>r.bottom));return{left:l,top:t,right:rr,bottom:b,width:rr-l,height:b-t}}
 function undoOpen(){if(tutOpened){if(!tutOpened.gWas)tutOpened.g.classList.remove("open");if(!tutOpened.bWas)tutOpened.bk.classList.remove("open");tutOpened=null}}
 function placeTut(){
   const card=$("tutCard"),hl=$("tutHl"),vh=window.innerHeight,ch=card.offsetHeight;
@@ -757,6 +770,35 @@ $("ordG").onclick=()=>{ordDraft=PLANS.genesis.o.slice();drawOrd()};
 $("ordM").onclick=()=>{ordDraft=PLANS.mateus.o.slice();drawOrd()};
 $("ordCn").onclick=()=>$("ord").classList.remove("show");
 $("ordSv").onclick=()=>{state.custom=ordDraft.slice();$("ord").classList.remove("show");setPlan("custom")};
+const ABR={"Gênesis":"Gn","Êxodo":"Êx","Levítico":"Lv","Números":"Nm","Deuteronômio":"Dt","Josué":"Js","Juízes":"Jz","Rute":"Rt","1 Samuel":"1Sm","2 Samuel":"2Sm","1 Reis":"1Rs","2 Reis":"2Rs","1 Crônicas":"1Cr","2 Crônicas":"2Cr","Esdras":"Ed","Neemias":"Ne","Ester":"Et","Jó":"Jó","Salmos":"Sl","Provérbios":"Pv","Eclesiastes":"Ec","Cantares":"Ct","Isaías":"Is","Jeremias":"Jr","Lamentações":"Lm","Ezequiel":"Ez","Daniel":"Dn","Oseias":"Os","Joel":"Jl","Amós":"Am","Obadias":"Ob","Jonas":"Jn","Miqueias":"Mq","Naum":"Na","Habacuque":"Hc","Sofonias":"Sf","Ageu":"Ag","Zacarias":"Zc","Malaquias":"Ml","Mateus":"Mt","Marcos":"Mc","Lucas":"Lc","João":"Jo","Atos":"At","Romanos":"Rm","1 Coríntios":"1Co","2 Coríntios":"2Co","Gálatas":"Gl","Efésios":"Ef","Filipenses":"Fp","Colossenses":"Cl","1 Tessalonicenses":"1Ts","2 Tessalonicenses":"2Ts","1 Timóteo":"1Tm","2 Timóteo":"2Tm","Tito":"Tt","Filemom":"Fm","Hebreus":"Hb","Tiago":"Tg","1 Pedro":"1Pe","2 Pedro":"2Pe","1 João":"1Jo","2 João":"2Jo","3 João":"3Jo","Judas":"Jd","Apocalipse":"Ap"};
+const GCOL={pen:["#7a2e1f",0],his:["#b5651d",0],poe:["#e2b33c",1],pma:["#4f7a28",0],pme:["#2e8b7a",0],eva:["#6b1f33",0],ato:["#c0466b",0],pau:["#2f5fa8",0],ger:["#6c4fa3",0],apo:["#3b3b4f",0]};
+const CORDER=PLANS.genesis.o,CNAMES=CORDER.flatMap(k=>GR[k][1]);
+const CSEQ=CNAMES.flatMap(n=>Array.from({length:CAPS[n]},(_,i)=>[slug(n),i+1]));
+const nameOf=id=>CNAMES.find(n=>slug(n)===id);
+let bOpen=false,bMode="neutral",bView="books",bBook=null,rMode="plan";
+function drawBib(){
+  const In=$("bibIn");
+  if(bView==="books"){
+    $("bibT").textContent="Bíblia";
+    const sec=(title,keys)=>`<h2 class="tst">${title}</h2><div class="bgrid">${keys.flatMap(k=>GR[k][1].map(n=>`<button class="bt${GCOL[k][1]?" lt":""}" style="--gc:${GCOL[k][0]}" data-b="${slug(n)}" aria-label="${esc(n)}">${ABR[n]}</button>`)).join("")}</div><div class="glg">${keys.map(k=>`<span style="--gc:${GCOL[k][0]}">${esc(GR[k][0])}</span>`).join("")}</div>`;
+    In.innerHTML=sec("Antigo Testamento",["pen","his","poe","pma","pme"])+sec("Novo Testamento",["eva","ato","pau","ger","apo"]);
+    In.querySelectorAll(".bt").forEach(b=>b.onclick=()=>{bBook=b.dataset.b;bView="chapters";drawBib();$("bibBody").scrollTop=0});
+  }else{
+    const n=nameOf(bBook),c=CAPS[n],plan=bMode==="plan",bk=books.find(x=>x.id===bBook);
+    $("bibT").textContent=n;
+    In.innerHTML=(plan?`<p class="bnote">Capítulos em verde já foram lidos.</p>`:"")+`<div class="cgrid">${Array.from({length:c},(_,i)=>`<button data-k="${i+1}" class="${plan&&bk&&isRead(bk,i+1)?"on":""}">${i+1}</button>`).join("")}</div>`;
+    In.querySelectorAll(".cgrid button").forEach(x=>x.onclick=()=>openReader(bBook,+x.dataset.k,bMode));
+  }
+}
+function openBib(mode,view,book){bMode=mode;bView=view;bBook=book||null;drawBib();if(!bOpen){bOpen=true;$("bib").classList.add("show");document.body.style.overflow="hidden";try{history.pushState({bib:1},"")}catch(e){}}$("bibBody").scrollTop=0}
+function closeBib(fromPop){if(!bOpen)return;bOpen=false;$("bib").classList.remove("show");if(!rOpen)document.body.style.overflow="";if(!fromPop){try{history.back()}catch(e){}}}
+$("bibBack").onclick=()=>{if(bView==="chapters"&&bMode==="neutral"){bView="books";drawBib();$("bibBody").scrollTop=0}else closeBib(false)};
+const _closeReader=closeReader;
+$("rClose").onclick=()=>{if(bOpen){ignorePop=true;bBook=cur.id;bView="chapters"}closeReader(false);if(bOpen){document.body.style.overflow="hidden";drawBib()}};
+function titleTap(){const id=cur.id,m=rMode;
+  if(bOpen){rOpen=false;$("reader").classList.remove("show");bMode=m;bBook=id;bView="chapters";drawBib();ignorePop=true;try{history.back()}catch(e){ignorePop=false}}
+  else{rOpen=false;$("reader").classList.remove("show");bMode=m;bBook=id;bView="chapters";bOpen=true;$("bib").classList.add("show");drawBib()}}
+$("rtitle").onclick=titleTap;$("rtitle").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();titleTap()}};
 load();
 build(state.plan||"mateus");
 render();
