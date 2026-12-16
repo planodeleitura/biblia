@@ -46,6 +46,7 @@ header{background:var(--wine);color:#fff;padding:calc(28px + env(safe-area-inset
 header h1{font-size:clamp(26px,5vw,38px)}
 .big{font-size:18px;margin:6px 0 10px;opacity:.95}
 .chip{display:inline-block;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.16);font-weight:600;font-size:14px}
+.st-btn{border:0;color:#fff;font-family:inherit;cursor:pointer;min-height:36px}
 .sub{font-size:14px;opacity:.8;margin-top:8px}
 .go{border:0;background:#d9a521;color:#2a1a08;cursor:pointer;margin-left:4px;min-height:36px}
 #note{font-size:13px;opacity:.85;margin-top:6px}
@@ -57,7 +58,7 @@ header h1{font-size:clamp(26px,5vw,38px)}
     <div>
       <h1>Minha leitura da Bíblia</h1>
       <div class="big" id="cnt"></div>
-      <span class="chip" id="status">—</span> <button class="chip go" id="goStart" hidden>Já comecei</button>
+      <button class="chip st-btn" id="status">—</button> <button class="chip go" id="goStart" hidden>Já comecei</button>
       <div class="sub" id="dayline"></div>
       <div id="note"></div>
     </div>
@@ -84,7 +85,7 @@ header h1{font-size:clamp(26px,5vw,38px)}
 .all:disabled{opacity:.5}
 </style>
 <section>
-  <h2>Próxima leitura</h2>
+  <h2 id="proxima">Próxima leitura</h2>
   <p class="today-plan muted" id="planned"></p>
   <div class="next" id="next"></div>
   <button class="all" id="markAll">Marcar os 3 como lidos</button>
@@ -419,11 +420,13 @@ function render(){
   const fi=seq.findIndex(([b,k])=>!isRead(b,k)),readToday=[];
   for(let i=(fi<0?seq.length:fi)-1;i>=0;i--){const [b,k]=seq[i];if(state.reads[b.id][k]===iso(t))readToday.unshift(seq[i]);else break}
   const nx=Math.min(20,Math.max(1,todayTarget||(DURS[key].wd)));
-  const r=readToday.length,shownRead=r<nx?readToday:readToday.slice(-nx),shownUn=unread.slice(0,r<nx?nx-r:nx);
+  const F=fi<0?seq.length:fi,s0=F-readToday.length,bi=Math.floor((F-s0)/nx);
+  const win=bi===0?seq.slice(s0,s0+nx):seq.slice(s0+(bi-1)*nx,s0+(bi+1)*nx);
+  const shownUn=win.filter(([b,k])=>!isRead(b,k));
   $("next").innerHTML="";
-  [...shownRead,...shownUn].forEach(([b,k])=>{const on=isRead(b,k);const row=document.createElement("div");row.className="nx"+(on?" on":"");
+  win.forEach(([b,k])=>{const on=isRead(b,k);const row=document.createElement("div");row.className="nx"+(on?" on":"");
     row.innerHTML=`<button class="ck"><i>${on?"✓":""}</i></button><button class="rd"><span></span><em>Ler ›</em></button>`;
-    const sp=row.querySelector(".rd span");sp.textContent=`${b.n} ${k}`;if(on){const s=document.createElement("small");s.textContent="lido hoje";sp.append(s)}
+    const sp=row.querySelector(".rd span");sp.textContent=`${b.n} ${k}`;if(on){const s=document.createElement("small");s.textContent=state.reads[b.id][k]===iso(t)?"lido hoje":"lido";sp.append(s)}
     const ck=row.querySelector(".ck");ck.setAttribute("aria-label",`${on?"Desmarcar":"Marcar"} ${b.n} ${k}`);ck.onclick=()=>toggle(b,k);
     row.querySelector(".rd").onclick=()=>openReader(b.id,k);$("next").append(row)});
   const un=shownUn;
@@ -605,6 +608,7 @@ $("rMinus").onclick=()=>{rs.fs=Math.max(14,rs.fs-1);saveRs();document.documentEl
 $("rPlus").onclick=()=>{rs.fs=Math.min(30,rs.fs+1);saveRs();document.documentElement.style.setProperty("--rfs",rs.fs+"px")};
 
 $("goBible").onclick=()=>{const u=seq.find(([b,k])=>!isRead(b,k))||seq[0];openReader(u[0].id,u[1])};
+$("status").onclick=()=>$("proxima").scrollIntoView({behavior:"smooth",block:"start"});
 load();
 build(state.plan||"mateus");
 render();
