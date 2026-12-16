@@ -85,7 +85,7 @@ header h1{font-size:clamp(26px,5vw,38px)}
 .all:disabled{opacity:.5}
 </style>
 <section>
-  <h2 id="proxima">Próxima leitura</h2>
+  <h2 id="proxima" style="scroll-margin-top:calc(20px + env(safe-area-inset-top))">Próxima leitura</h2>
   <p class="today-plan muted" id="planned"></p>
   <div class="next" id="next"></div>
   <button class="all" id="markAll">Marcar os 3 como lidos</button>
@@ -413,7 +413,7 @@ function render(){
   const behind=Math.max(0,meta-read);
   $("goStart").hidden=!!start;
   $("status").textContent=read>=TOTAL?"Bíblia concluída! 🎉":!start?"Pronto para começar":saldo>0?"Adiantado ✅":read>=meta?"Em dia com a meta ✅":"Abaixo da meta";
-  $("dayline").textContent=start?`Dia ${el} de ${days} · começou em ${fmt(start)} · saldo ${saldo>0?"+":""}${saldo}`:`Plano de ${D.t}. Ele começa quando você marcar o primeiro capítulo.`;
+  $("dayline").textContent=start?`Dia ${el} de ${days} · começou em ${fmt(start)} · saldo ${saldo>0?"+":""}${saldo}`:`Plano de ${D.t}. Começa na sua primeira leitura marcada ou ao informar leituras anteriores em "Já comecei".`;
   const unread=seq.filter(([b,k])=>!isRead(b,k));
   const todays=start&&el<=days?seq.slice(cum(el-1),cum(el)):[];
   $("planned").textContent=todays.length?`Previsto no calendário para hoje (${isWE(t)?"fim de semana":"dia útil"}): ${range(todays)}`:"";
