@@ -16,8 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#f6f4f1;--card:#ffffff;--ink:#221a1d;--mute:#6d6266;--line:#e6e0dc;--wine:#6b1f33;--wine2:#f3e3e7;--gold:#d9a521;--ok:#2f7d4f;--okbg:#dff1e6;--warn:#a6402a;--soft:#f6e3b3}
-@media (prefers-color-scheme:dark){:root{--bg:#141012;--card:#1f191c;--ink:#f1e9ec;--mute:#b3a6ab;--line:#352c30;--wine2:#3a1b24;--ok:#62c18a;--okbg:#173524;--warn:#f08a6f;--soft:#4a3a12}}
+:root{color-scheme:light dark;--bg:#f6f4f1;--card:#ffffff;--ink:#221a1d;--mute:#6d6266;--line:#e6e0dc;--wine:#6b1f33;--wine2:#f3e3e7;--gold:#d9a521;--ok:#2f7d4f;--okbg:#dff1e6;--warn:#a6402a;--soft:#f2d3cc;--miss:#f6e3b3}
+@media (prefers-color-scheme:dark){:root{--bg:#141012;--card:#1f191c;--ink:#f1e9ec;--mute:#b3a6ab;--line:#352c30;--wine2:#3a1b24;--ok:#62c18a;--okbg:#173524;--warn:#f08a6f;--soft:#4a2019;--miss:#4a3a12}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -80,7 +80,17 @@ header h1{font-size:clamp(26px,5vw,38px)}
 .nx i{width:28px;height:28px;border-radius:50%;border:2px solid var(--mute);flex:none;display:grid;place-items:center;font-style:normal;font-size:16px;color:#fff}
 .nx.on{background:var(--okbg);border-color:transparent}.nx.on i{background:var(--ok);border-color:var(--ok)}
 .nx small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
-.lerb{grid-column:1/-1;height:44px;border-radius:10px;border:0;background:var(--wine);color:#fff;font-weight:700;font-size:15px}
+.lerb{height:44px;border-radius:10px;border:0;background:var(--wine);color:#fff;font-weight:700;font-size:15px;padding:0 8px}
+.bkact,.bked,.bksv{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mkb{height:44px;border-radius:10px;border:1px solid var(--wine);background:none;color:var(--ink);font-weight:700;font-size:15px}
+.bk.edit .mkb{background:var(--wine2)}
+.bked{grid-template-columns:1fr auto;align-items:center;font-size:14px;color:var(--mute)}
+.bked button{height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;padding:0 12px}
+.bksv button{height:46px;border-radius:10px;font-weight:700;font-size:15px}
+.bksv .sv{border:0;background:var(--wine);color:#fff}.bksv .cn{border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.bk:not(.edit) .bked,.bk:not(.edit) .bksv{display:none}
+.bk.edit .ch{border-style:dashed}
+.bk.edit .ch.on{border-style:solid}
 .all{margin-top:12px;width:100%;min-height:50px;border:0;border-radius:14px;background:var(--wine);color:#fff;font-weight:700;font-size:16px}
 .all:disabled{opacity:.5}
 </style>
@@ -105,13 +115,14 @@ header h1{font-size:clamp(26px,5vw,38px)}
 
 <style>
 .calhd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.calhd b{font-size:17px;text-transform:capitalize}
+.calhd b{font-size:17px}
 .nav{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .cal .w{font-size:12px;color:var(--mute);text-align:center}
 .d{aspect-ratio:1;border-radius:10px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;color:var(--mute);border:1px solid transparent}
 .d em{font-style:normal;font-weight:700;font-size:12px}
 .d.l1{background:var(--soft);color:var(--ink)}
+.d.l0{background:var(--miss);color:var(--ink)}
 .d.l3{background:var(--wine);color:#fff}
 .d.today{border-color:var(--gold);border-width:2px}
 .d.out{opacity:.35}
@@ -123,7 +134,7 @@ header h1{font-size:clamp(26px,5vw,38px)}
   <div class="card">
     <div class="calhd"><button class="nav" id="prev" aria-label="Mês anterior">‹</button><b id="month"></b><button class="nav" id="nextm" aria-label="Próximo mês">›</button></div>
     <div class="cal" id="cal"></div>
-    <div class="legend"><span style="--c:var(--soft)" id="lg1"></span><span style="--c:#6b1f33" id="lg2"></span></div>
+    <div class="legend"><span style="--c:var(--miss)">Não leu</span><span style="--c:var(--soft)" id="lg1"></span><span style="--c:#6b1f33" id="lg2"></span></div>
   </div>
 </section>
 
@@ -150,7 +161,7 @@ header h1{font-size:clamp(26px,5vw,38px)}
 </style>
 <section>
   <h2>Grupos</h2>
-  <p class="muted" style="margin:-6px 0 12px;font-size:14px">Toque em um grupo para ver os livros. Toque em um livro para marcar ou desmarcar capítulos.</p>
+  <p class="muted" style="margin:-6px 0 12px;font-size:14px">Toque em um grupo para ver os livros e em um capítulo para ler. Para marcar capítulos como lidos, use “Marcar como lido”.</p>
   <div id="groups"></div>
 </section>
 
@@ -181,7 +192,8 @@ h3{font-size:16px;margin:18px 0 10px}
   <div class="plans" id="plans"></div>
   <h3>Prazo para ler a Bíblia inteira</h3>
   <div class="durs" id="durs"></div>
-  <p class="muted" style="font-size:14px;margin:12px 0 0">O plano começa no dia em que você marca o primeiro capítulo ou na data informada abaixo. Trocar a ordem ou o prazo não apaga o que você já leu.</p>
+  <button class="vtut" id="vTut">Ver tutorial</button>
+  <p class="muted" style="font-size:14px;margin:4px 0 0">O plano começa no dia em que você marca o primeiro capítulo ou na data informada abaixo. Trocar a ordem ou o prazo não apaga o que você já leu.</p>
 </section>
 
 <style>
@@ -231,7 +243,7 @@ h3{font-size:16px;margin:18px 0 10px}
 
 <section>
   <h2>Backup</h2>
-  <div class="card">
+  <div class="card" id="bkCard">
     <p class="muted" style="font-size:14px;margin:0">Seu progresso fica salvo só neste aparelho e neste navegador. Se limpar os dados do navegador ou trocar de celular, ele se perde. Copie o código de vez em quando e guarde. Para recuperar, cole o código aqui e toque em Restaurar.</p>
     <textarea id="bk" placeholder="Código de backup" aria-label="Código de backup"></textarea>
     <div class="bkb"><button id="copyBk">Copiar código de backup</button><button id="restBk">Restaurar</button></div>
@@ -273,6 +285,35 @@ h3{font-size:16px;margin:18px 0 10px}
   <div class="rtabs" role="tablist"><button id="tBl" role="tab">Bíblia Livre</button><button id="tNbv" role="tab">Nova Bíblia Viva</button></div>
   <div id="rtext"><div class="in" id="rin"></div></div>
   <div class="rfoot"><button class="nav" id="rPrev" aria-label="Capítulo anterior">‹</button><button class="main" id="rMark"></button><button class="nav" id="rNext" aria-label="Próximo capítulo">›</button></div>
+</div>
+
+<style>
+#tut{position:fixed;inset:0;z-index:25;display:none}
+#tut.show{display:block}
+#tut.dim{background:rgba(20,8,12,.72)}
+#tutHl{position:fixed;border-radius:16px;box-shadow:0 0 0 3px #d9a521,0 0 0 9999px rgba(20,8,12,.72);transition:all .3s;pointer-events:none}
+#tutCard{position:fixed;left:16px;right:16px;margin:0 auto;background:var(--card);color:var(--ink);border-radius:20px;padding:20px 20px 16px;max-width:420px;box-shadow:0 10px 30px rgba(0,0,0,.35);transition:top .3s}
+#tut .tn{font:700 13px Figtree,sans-serif;color:var(--mute);margin:0 0 4px}
+#tut h3{font:700 22px/1.15 Literata,serif;margin:0 0 8px}
+#tut p.tx{font-size:16px;line-height:1.5;margin:0 0 14px;color:var(--ink)}
+#tut .dots{display:flex;gap:6px;justify-content:center;margin:0 0 14px}
+#tut .dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+#tut .dots i.on{background:var(--wine);width:22px;border-radius:99px}
+#tut .tb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#tut .tb button{min-height:46px;border-radius:12px;font:700 16px Figtree,sans-serif}
+#tut .skip{border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#tut .nxt{border:0;background:var(--wine);color:#fff}
+.vtut{border:0;background:none;color:var(--wine);font:700 15px Figtree,sans-serif;padding:12px 0;min-height:44px;text-decoration:underline;cursor:pointer}
+</style>
+<div id="tut" role="dialog" aria-modal="true" aria-labelledby="tutH">
+  <div id="tutHl"></div>
+  <div id="tutCard">
+    <p class="tn" id="tutN"></p>
+    <h3 id="tutH"></h3>
+    <p class="tx" id="tutP"></p>
+    <div class="dots" id="tutD"></div>
+    <div class="tb"><button class="skip" id="tutSkip">Pular</button><button class="nxt" id="tutNext">Próximo</button></div>
+  </div>
 </div>
 
 <div id="conf" role="dialog" aria-modal="true" aria-labelledby="confh"><div>
@@ -333,14 +374,14 @@ function schedule(start,key){
 }
 const durSub=D=>`Dias de semana: ${D.wd} por dia\nFins de semana: ${D.we} por dia${D.boost?` (${D.boost} na reta final)`:""}`;
 const slug=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g,"-");
-let G=[],books=[],seq=[];
+let G=[],books=[],seq=[];const editSel=new Map();
 function build(plan){
   G=PLANS[plan].o.map(k=>({k,name:GR[k][0],books:GR[k][1].map(n=>({n,c:CAPS[n],id:slug(n)}))}));
   books=G.flatMap(g=>g.books);seq=[];
   books.forEach(b=>{for(let k=1;k<=b.c;k++)seq.push([b,k])});
   $("groups").innerHTML="";
 }
-const state={reads:{},plan:null,dur:null,start:null,prior:{},cfg:null,mig2:true,month:null};
+const state={reads:{},plan:null,dur:null,start:null,prior:{},cfg:null,mig2:true,tut:false,month:null};
 Object.keys(CAPS).forEach(n=>state.reads[slug(n)]={});
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,"0");
@@ -358,7 +399,7 @@ const startDate=()=>{const d=allDates();if(state.start){const s=parse(state.star
 
 const KEY="leitura-biblia-v1";
 function persist(){
-  try{localStorage.setItem(KEY,JSON.stringify({plan:state.plan,dur:state.dur,start:state.start,prior:state.prior,cfg:state.cfg,mig2:true,reads:state.reads}))}
+  try{localStorage.setItem(KEY,JSON.stringify({plan:state.plan,dur:state.dur,start:state.start,prior:state.prior,cfg:state.cfg,mig2:true,tut:state.tut,reads:state.reads}))}
   catch(e){$("note").textContent="Este navegador não está deixando salvar. Use o backup abaixo para não perder o progresso."}
 }
 const okDate=v=>typeof v==="string"&&/^\d{4}-\d\d-\d\d$/.test(v);
@@ -366,6 +407,7 @@ function apply(o){
   if(!o||typeof o!=="object")return;
   if(PLANS[o.plan])state.plan=o.plan;
   if(okDate(o.start))state.start=o.start;
+  if(o.tut===true)state.tut=true;
   if(o.cfg&&typeof o.cfg==="object"&&CAPS_ID[o.cfg.from]&&CAPS_ID[o.cfg.to]&&Number.isInteger(o.cfg.cap)&&o.cfg.cap>=1&&o.cfg.cap<=CAPS_ID[o.cfg.to])state.cfg={from:o.cfg.from,to:o.cfg.to,cap:o.cfg.cap};
   if(o.prior&&typeof o.prior==="object"){const pr={};Object.entries(CAPS).forEach(([n,c])=>{const id=slug(n),a=o.prior[id];if(Array.isArray(a)){const v=a.map(Number).filter(x=>Number.isInteger(x)&&x>=1&&x<=c);if(v.length)pr[id]=v}});state.prior=pr}
   if(DURS[o.dur])state.dur=o.dur;else if(o.months){const m={3:"3m",6:"6m",12:"1a",24:"2a"}[o.months];if(m)state.dur=m}
@@ -383,7 +425,7 @@ function toggle(b,k){
 }
 function setPlan(p){state.plan=p;persist();build(p);
   if($("pick").classList.contains("show")){$("step1").hidden=true;$("step2").hidden=false;durButtons($("pickDurs"));window.scrollTo(0,0)}else render()}
-function setDur(k){if(!DURS[k])return;state.dur=k;persist();$("pick").classList.remove("show");render();window.scrollTo(0,0)}
+function setDur(k){if(!DURS[k])return;const first=$("pick").classList.contains("show");state.dur=k;persist();$("pick").classList.remove("show");render();window.scrollTo(0,0);if(first&&!state.tut)openTut()}
 function planButtons(box){
   box.innerHTML="";
   Object.entries(PLANS).forEach(([k,p])=>{const bt=document.createElement("button");bt.className="pl"+(state.plan===k?" on":"");
@@ -455,15 +497,29 @@ function renderGroups(){
     G.forEach(g=>{const w=document.createElement("div");w.className="gp";w.id="gp-"+g.k;
       w.innerHTML=`<button class="gph" aria-expanded="false"><b></b><span></span><small></small><div class="bar"><i></i></div></button><div class="gpb"></div>`;
       w.querySelector("b").textContent=g.name;
-      w.querySelector("small").textContent=g.books.length>1?`${g.books[0].n} a ${g.books[g.books.length-1].n} · ${g.books.length} livros`:"1 livro";
+      w.querySelector("small").textContent=g.books.length>1?`${g.books[0].n} a ${g.books[g.books.length-1].n} · ${g.books.length} livros`:`${g.books[0].n} · 1 livro`;
       w.querySelector(".gph").onclick=()=>{w.classList.toggle("open");w.querySelector(".gph").setAttribute("aria-expanded",w.classList.contains("open"))};
       const body=w.querySelector(".gpb");
       g.books.forEach(b=>{const d=document.createElement("div");d.className="bk";d.id="bk-"+b.id;
         d.innerHTML=`<button class="bkh" aria-expanded="false"><b></b><span></span><div class="bar"><i></i></div></button><div class="chs"></div>`;
         d.querySelector("b").textContent=b.n;
         const chs=d.querySelector(".chs");
-        const lb=document.createElement("button");lb.className="lerb";lb.textContent=`Ler ${b.n}`;lb.onclick=()=>{const u=Array.from({length:b.c},(_,i)=>i+1).find(k=>!isRead(b,k))||1;openReader(b.id,u)};chs.append(lb);
-        for(let k=1;k<=b.c;k++){const c=document.createElement("button");c.className="ch";c.textContent=k;c.setAttribute("aria-label",`${b.n} ${k}`);c.onclick=()=>toggle(b,k);chs.append(c)}
+        const act=document.createElement("div");act.className="bkact";act.innerHTML=`<button class="lerb"></button><button class="mkb">Marcar como lido</button>`;
+        act.querySelector(".lerb").textContent=`Ler ${b.n}`;
+        act.querySelector(".lerb").onclick=()=>{const u=Array.from({length:b.c},(_,i)=>i+1).find(k=>!isRead(b,k))||1;openReader(b.id,u)};
+        act.querySelector(".mkb").onclick=()=>{if(editSel.has(b.id))editSel.delete(b.id);else editSel.set(b.id,new Set(Array.from({length:b.c},(_,i)=>i+1).filter(k=>isRead(b,k))));renderGroups()};
+        chs.append(act);
+        const ed=document.createElement("div");ed.className="bked";ed.innerHTML=`<span>Toque nos capítulos para marcar ou desmarcar.</span><button class="all2">Marcar todos</button>`;
+        ed.querySelector(".all2").onclick=()=>{const s=editSel.get(b.id);if(!s)return;if(s.size===b.c)s.clear();else for(let k=1;k<=b.c;k++)s.add(k);renderGroups()};
+        chs.append(ed);
+        for(let k=1;k<=b.c;k++){const c=document.createElement("button");c.className="ch";c.textContent=k;c.setAttribute("aria-label",`${b.n} ${k}`);
+          c.onclick=()=>{const s=editSel.get(b.id);if(s){s.has(k)?s.delete(k):s.add(k);renderGroups()}else openReader(b.id,k)};chs.append(c)}
+        const sv=document.createElement("div");sv.className="bksv";sv.innerHTML=`<button class="cn">Cancelar</button><button class="sv">Salvar</button>`;
+        sv.querySelector(".cn").onclick=()=>{editSel.delete(b.id);renderGroups()};
+        sv.querySelector(".sv").onclick=()=>{const s=editSel.get(b.id);if(!s)return;const r={...state.reads[b.id]},td=iso(today());
+          for(let k=1;k<=b.c;k++){if(s.has(k)&&!r[k])r[k]=td;else if(!s.has(k)&&r[k]){delete r[k];if(state.prior[b.id])state.prior[b.id]=state.prior[b.id].filter(x=>x!==k)}}
+          state.reads[b.id]=r;editSel.delete(b.id);persist();render()};
+        chs.append(sv);
         d.querySelector(".bkh").onclick=()=>{d.classList.toggle("open");d.querySelector(".bkh").setAttribute("aria-expanded",d.classList.contains("open"))};
         body.append(d)});
       box.append(w)});
@@ -474,20 +530,23 @@ function renderGroups(){
   books.forEach(b=>{const d=$("bk-"+b.id),r=nRead(b);
     d.querySelector(".bkh span").textContent=`${r}/${b.c} · ${Math.round(r/b.c*100)}%`;d.querySelector(".bkh .bar i").style.width=(r/b.c*100)+"%";
     d.classList.toggle("done",r>=b.c);
-    d.querySelectorAll(".ch").forEach((c,i)=>{const on=isRead(b,i+1);c.classList.toggle("on",on);c.setAttribute("aria-pressed",on)})});
+    const s=editSel.get(b.id);d.classList.toggle("edit",!!s);
+    if(s){const a=d.querySelector(".all2");a.textContent=s.size===b.c?"Desmarcar todos":"Marcar todos"}
+    d.querySelectorAll(".ch").forEach((c,i)=>{const on=s?s.has(i+1):isRead(b,i+1);c.classList.toggle("on",on);c.setAttribute("aria-pressed",on)})});
 }
 
 function renderCal(){
   const t=today();if(!state.month)state.month=new Date(t.getFullYear(),t.getMonth(),1);
   const m=state.month,counts={},start=startDate();
   allDates().forEach(d=>counts[d]=(counts[d]||0)+1);
-  $("month").textContent=m.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+  {const ms=m.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});$("month").textContent=ms.charAt(0).toUpperCase()+ms.slice(1)}
   let h=["D","S","T","Q","Q","S","S"].map(w=>`<div class="w">${w}</div>`).join("");
   for(let i=0;i<m.getDay();i++)h+="<div></div>";
   const dn=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
   for(let d=1;d<=dn;d++){const dt=new Date(m.getFullYear(),m.getMonth(),d),c=counts[iso(dt)]||0;
     const i=sched?diff(dt,sched.base):-1,tg=i>=0&&i<sched.arr.length?sched.arr[i]:0;
-    const cls=["d",c&&(c>=tg)?"l3":c>0?"l1":"",+dt===+t?"today":"",start&&(i<0||i>=sched.arr.length)?"out":""].join(" ");
+    const miss=start&&!c&&i>=0&&i<sched.arr.length&&dt<t;
+    const cls=["d",c&&(c>=tg)?"l3":c>0?"l1":miss?"l0":"",+dt===+t?"today":"",start&&(i<0||i>=sched.arr.length)?"out":""].join(" ");
     h+=`<div class="${cls}" title="${c} lido(s)${tg?` · meta ${tg}`:""}">${d}${c?`<em>${c}</em>`:""}</div>`}
   $("cal").innerHTML=h;
 }
@@ -495,7 +554,7 @@ function renderCal(){
 $("prev").onclick=()=>{const m=state.month;state.month=new Date(m.getFullYear(),m.getMonth()-1,1);render()};
 $("nextm").onclick=()=>{const m=state.month;state.month=new Date(m.getFullYear(),m.getMonth()+1,1);render()};
 $("back").onclick=()=>{$("step2").hidden=true;$("step1").hidden=false;planButtons($("pickPlans"))};
-$("copyBk").onclick=async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify({plan:state.plan,dur:state.dur,start:state.start,prior:state.prior,cfg:state.cfg,mig2:true,reads:state.reads}))));
+$("copyBk").onclick=async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify({plan:state.plan,dur:state.dur,start:state.start,prior:state.prior,cfg:state.cfg,mig2:true,tut:state.tut,reads:state.reads}))));
   $("bk").value=code;try{await navigator.clipboard.writeText(code);$("bkmsg").textContent="Código copiado. Guarde em um lugar seguro (ex.: mande para você mesmo no WhatsApp)."}
   catch(e){$("bk").select();$("bkmsg").textContent="Selecionei o código: copie manualmente."}};
 $("restBk").onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("bk").value.trim()))));apply(o);persist();build(state.plan||"mateus");render();$("bkmsg").textContent="Progresso restaurado."}
@@ -609,6 +668,48 @@ $("rPlus").onclick=()=>{rs.fs=Math.min(30,rs.fs+1);saveRs();document.documentEle
 
 $("goBible").onclick=()=>{const u=seq.find(([b,k])=>!isRead(b,k))||seq[0];openReader(u[0].id,u[1])};
 $("status").onclick=()=>$("proxima").scrollIntoView({behavior:"smooth",block:"start"});
+const standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const isAndroid=/Android/.test(navigator.userAgent);
+let tutOpened=null;
+function tutSteps(){
+  const s=[
+    {t:"Marque sua leitura",x:"Toque no círculo para marcar o capítulo como lido. Toque em “Ler” para abrir o texto.",el:()=>document.querySelector("#next .nx")},
+    {t:"Leia qualquer livro",x:"Fora do seu plano, você pode ler qualquer livro. Em “Grupos”, toque num grupo, depois num livro, e escolha o capítulo para abrir o texto. Para marcar capítulos como lidos, use “Marcar como lido”.",
+     el:()=>{const g=document.querySelector("#groups .gp"),bk=g&&g.querySelector(".bk");if(g&&bk){tutOpened={g,bk,gWas:g.classList.contains("open"),bWas:bk.classList.contains("open")};g.classList.add("open");bk.classList.add("open")}if(!bk)return g;const chs=bk.querySelectorAll(".ch");return [bk.querySelector(".bkh"),bk.querySelector(".bkact"),chs[Math.min(chs.length,12)-1]]}},
+    {t:"Já começou antes?",x:"Use “Já comecei” para informar o que você já leu e quando começou.",el:()=>{const b=$("goStart");return b&&!b.hidden?b:$("inicio")}}];
+  if(!standalone)s.push({t:"Instale na tela inicial",x:isIOS?"No Safari, toque em Compartilhar (o quadrado com a seta) e depois em “Adicionar à Tela de Início”.":isAndroid?"No Chrome, toque em ⋮ e depois em “Instalar app” ou “Adicionar à tela inicial”.":"No navegador do seu celular, use a opção “Adicionar à tela inicial” para ter o app sempre à mão.",el:null});
+  s.push({t:"Não perca seu progresso",x:"Seu progresso fica só neste aparelho. Copie o código de backup e restaure seu progresso em outro aparelho para acessar.",el:()=>$("bkCard")});
+  return s;
+}
+let tutI=0,tutS=[],tutEl=null;
+function rectOf(e){const a=(Array.isArray(e)?e:[e]).filter(Boolean).map(x=>x.getBoundingClientRect());const l=Math.min(...a.map(r=>r.left)),t=Math.min(...a.map(r=>r.top)),rr=Math.max(...a.map(r=>r.right)),b=Math.max(...a.map(r=>r.bottom));return{left:l,top:t,right:rr,bottom:b,width:rr-l,height:b-t}}
+function undoOpen(){if(tutOpened){if(!tutOpened.gWas)tutOpened.g.classList.remove("open");if(!tutOpened.bWas)tutOpened.bk.classList.remove("open");tutOpened=null}}
+function placeTut(){
+  const card=$("tutCard"),hl=$("tutHl"),vh=window.innerHeight,ch=card.offsetHeight;
+  if(!tutEl){$("tut").classList.add("dim");hl.style.display="none";card.style.top=Math.max(16,(vh-ch)/2)+"px";return}
+  $("tut").classList.remove("dim");hl.style.display="block";
+  const r=rectOf(tutEl),p=8;
+  hl.style.left=(r.left-p)+"px";hl.style.top=(r.top-p)+"px";hl.style.width=(r.width+2*p)+"px";hl.style.height=(r.height+2*p)+"px";
+  let top=r.bottom+p+14;if(top+ch>vh-12)top=r.top-p-14-ch;if(top<12)top=Math.max(12,vh-ch-12);
+  card.style.top=top+"px";
+}
+function drawTut(){
+  undoOpen();
+  const st=tutS[tutI];$("tutN").textContent=`${tutI+1} de ${tutS.length}`;$("tutH").textContent=st.t;$("tutP").textContent=st.x;
+  $("tutD").innerHTML=tutS.map((_,i)=>`<i class="${i===tutI?"on":""}"></i>`).join("");
+  const last=tutI===tutS.length-1;$("tutNext").textContent=last?"Começar":"Próximo";$("tutSkip").hidden=last;$("tutSkip").parentElement.style.gridTemplateColumns=last?"1fr":"1fr 1fr";
+  tutEl=st.el?st.el():null;
+  if(tutEl){const r=rectOf(tutEl),vh=window.innerHeight,target=window.scrollY+r.top-Math.max(90,(vh-r.height)/2-120);window.scrollTo({top:Math.max(0,target),behavior:"smooth"})}
+  placeTut();setTimeout(placeTut,350);setTimeout(placeTut,700);
+}
+function openTut(){tutS=tutSteps();tutI=0;$("tut").classList.add("show");drawTut();$("tutNext").focus()}
+function closeTut(){undoOpen();$("tut").classList.remove("show");state.tut=true;persist();tutEl=null;window.scrollTo({top:0,behavior:"smooth"})}
+window.addEventListener("scroll",()=>{if($("tut").classList.contains("show"))placeTut()},{passive:true});
+window.addEventListener("resize",()=>{if($("tut").classList.contains("show"))placeTut()});
+$("tutNext").onclick=()=>{if(tutI<tutS.length-1){tutI++;drawTut()}else closeTut()};
+$("tutSkip").onclick=closeTut;
+$("vTut").onclick=openTut;
 load();
 build(state.plan||"mateus");
 render();
