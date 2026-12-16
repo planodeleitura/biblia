@@ -270,7 +270,7 @@ h3{font-size:16px;margin:18px 0 10px}
 </style>
 <div id="reader" role="dialog" aria-modal="true" aria-labelledby="rtitle">
   <div class="rbar"><button id="rClose" aria-label="Voltar">‹ Voltar</button><h3 id="rtitle"></h3><button class="fs" id="rMinus" aria-label="Diminuir letra">A−</button><button class="fs" id="rPlus" aria-label="Aumentar letra">A+</button></div>
-  <div class="rtabs" role="tablist"><button id="tNbv" role="tab">Nova Bíblia Viva</button><button id="tBl" role="tab">Bíblia Livre</button></div>
+  <div class="rtabs" role="tablist"><button id="tBl" role="tab">Bíblia Livre</button><button id="tNbv" role="tab">Nova Bíblia Viva</button></div>
   <div id="rtext"><div class="in" id="rin"></div></div>
   <div class="rfoot"><button class="nav" id="rPrev" aria-label="Capítulo anterior">‹</button><button class="main" id="rMark"></button><button class="nav" id="rNext" aria-label="Próximo capítulo">›</button></div>
 </div>
@@ -569,7 +569,7 @@ const TR={nbv:{name:"Nova Bíblia Viva",cred:'Biblica® Open Nova Bíblia Viva�
 blivre:{name:"Bíblia Livre",cred:'Bíblia Livre (BLIVRE), Copyright © Diego Santos, Mario Sérgio e Marco Teles, <a href="http://sites.google.com/site/biblialivre/" target="_blank" rel="noopener">sites.google.com/site/biblialivre</a>, fevereiro de 2018. Licença <a href="https://creativecommons.org/licenses/by/3.0/br/" target="_blank" rel="noopener">Creative Commons Atribuição 3.0 Brasil</a>. Reprodução permitida desde que mencionados fonte e autores. Neste app, as referências cruzadas e notas foram omitidas.'}};
 const RKEY="leitura-biblia-leitor";
 const isTab=Math.min(screen.width,screen.height)>=600;
-let rs={tr:"nbv",fs:isTab?22:19};try{const o=JSON.parse(localStorage.getItem(RKEY)||"{}");if(TR[o.tr])rs.tr=o.tr;if(o.fs>=14&&o.fs<=30)rs.fs=o.fs}catch(e){}
+let rs={tr:"blivre",fs:isTab?22:19};try{const o=JSON.parse(localStorage.getItem(RKEY)||"{}");if(TR[o.tr])rs.tr=o.tr;if(o.fs>=14&&o.fs<=30)rs.fs=o.fs}catch(e){}
 const saveRs=()=>{try{localStorage.setItem(RKEY,JSON.stringify(rs))}catch(e){}};
 const cacheTxt=new Map();let cur=null,rOpen=false;
 const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
