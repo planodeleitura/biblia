@@ -16,8 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#f6f4f1;--card:#ffffff;--ink:#221a1d;--mute:#6d6266;--line:#e6e0dc;--wine:#6b1f33;--wine2:#f3e3e7;--gold:#d9a521;--ok:#2f7d4f;--okbg:#dff1e6;--warn:#a6402a;--soft:#f2d3cc;--miss:#f6e3b3}
-@media (prefers-color-scheme:dark){:root{--bg:#141012;--card:#1f191c;--ink:#f1e9ec;--mute:#b3a6ab;--line:#352c30;--wine2:#3a1b24;--ok:#62c18a;--okbg:#173524;--warn:#f08a6f;--soft:#4a2019;--miss:#4a3a12}}
+:root{color-scheme:light dark;--bg:#f6f4f1;--card:#ffffff;--ink:#221a1d;--mute:#6d6266;--line:#e6e0dc;--wine:#6b1f33;--wine2:#f3e3e7;--gold:#d9a521;--ok:#2f7d4f;--okbg:#dff1e6;--warn:#a6402a;--soft:#f2c4cb;--softink:#221a1d;--miss:#f6e3b3}
+@media (prefers-color-scheme:dark){:root{--bg:#141012;--card:#1f191c;--ink:#f1e9ec;--mute:#b3a6ab;--line:#352c30;--wine2:#3a1b24;--ok:#62c18a;--okbg:#173524;--warn:#f08a6f;--soft:#e39aa4;--softink:#2a0f16;--miss:#4a3a12}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -121,7 +121,7 @@ header h1{font-size:clamp(26px,5vw,38px)}
 .cal .w{font-size:12px;color:var(--mute);text-align:center}
 .d{aspect-ratio:1;border-radius:10px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;color:var(--mute);border:1px solid transparent}
 .d em{font-style:normal;font-weight:700;font-size:12px}
-.d.l1{background:var(--soft);color:var(--ink)}
+.d.l1{background:var(--soft);color:var(--softink)}
 .d.l0{background:var(--miss);color:var(--ink)}
 .d.l3{background:var(--wine);color:#fff}
 .d.today{border-color:var(--gold);border-width:2px}
@@ -316,6 +316,33 @@ h3{font-size:16px;margin:18px 0 10px}
   </div>
 </div>
 
+<style>
+#ord{position:fixed;inset:0;z-index:12;background:var(--bg);overflow:auto;display:none;padding:calc(24px + env(safe-area-inset-top)) 16px 0}
+#ord.show{display:block}
+#ord>div{max-width:520px;margin:0 auto}
+#ord h1{font-size:28px;margin-bottom:8px}
+#ord p.lead{color:var(--mute);margin:0 0 16px}
+.ordq{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.ordq button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Figtree,sans-serif}
+.oli{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 14px;margin-bottom:8px}
+.oli .on2{font:700 16px Literata,serif;color:var(--wine);width:22px;text-align:center;flex:none}
+:root[data-theme=dark] .oli .on2{color:#e8b4c2}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .oli .on2{color:#e8b4c2}}
+.oli .ot{flex:1;min-width:0}.oli .ot b{display:block;font-size:16px}.oli .ot small{color:var(--mute);font-size:13px}
+.oli button{width:44px;height:44px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px}
+.oli button:disabled{opacity:.3}
+.ordb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;position:sticky;bottom:0;padding:10px 0 calc(14px + env(safe-area-inset-bottom));background:var(--bg)}
+.ordb button{min-height:50px;border-radius:12px;font:700 16px Figtree,sans-serif}
+.ordb .sv{border:0;background:var(--wine);color:#fff}.ordb .cn{border:1px solid var(--line);background:var(--card);color:var(--ink)}
+</style>
+<div id="ord" role="dialog" aria-modal="true" aria-labelledby="ordH"><div>
+  <h1 id="ordH">Monte sua ordem</h1>
+  <p class="lead">Use as setas para mudar a ordem dos grupos. A leitura segue de cima para baixo.</p>
+  <div class="ordq"><button id="ordG">Começar da ordem de Gênesis</button><button id="ordM">Começar da ordem de Mateus</button></div>
+  <div id="ordL"></div>
+  <div class="ordb"><button class="cn" id="ordCn">Cancelar</button><button class="sv" id="ordSv">Salvar ordem</button></div>
+</div></div>
+
 <div id="conf" role="dialog" aria-modal="true" aria-labelledby="confh"><div>
   <h3 id="confh">Limpar todo o progresso?</h3>
   <p>Tem certeza? Isso apaga todos os capítulos marcados, a data de início e as leituras anteriores. O plano e o prazo continuam. Não dá para desfazer.</p>
@@ -356,7 +383,9 @@ apo:["Profético do Novo Testamento",["Apocalipse"]]};
 const CAPS={},CAPS_ID={};Object.values(BL).forEach(([,l])=>l.forEach(([n,c])=>{CAPS[n]=c;CAPS_ID[n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g,"-")]=c}));
 const PLANS={
 genesis:{t:"Começar por Gênesis",d:"Gênesis → Apocalipse, na ordem da Bíblia.",o:["pen","his","poe","pma","pme","eva","ato","pau","ger","apo"]},
-mateus:{t:"Começar por Mateus",d:"Mateus a Apocalipse → Gênesis a Malaquias.",o:["eva","ato","pau","ger","apo","pen","his","poe","pma","pme"]}};
+mateus:{t:"Começar por Mateus",d:"Mateus a Apocalipse → Gênesis a Malaquias.",o:["eva","ato","pau","ger","apo","pen","his","poe","pma","pme"]},
+custom:{t:"Personalizado",d:"Escolha a ordem dos grupos de livros.",o:null}};
+const ordOf=p=>p==="custom"?(state.custom||PLANS.mateus.o):PLANS[p].o;
 const DURS={
 "3m":{t:"3 meses",wd:12,we:16},
 "6m":{t:"6 meses",wd:6,we:8},
@@ -376,12 +405,12 @@ const durSub=D=>`Dias de semana: ${D.wd} por dia\nFins de semana: ${D.we} por di
 const slug=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g,"-");
 let G=[],books=[],seq=[];const editSel=new Map();
 function build(plan){
-  G=PLANS[plan].o.map(k=>({k,name:GR[k][0],books:GR[k][1].map(n=>({n,c:CAPS[n],id:slug(n)}))}));
+  G=ordOf(plan).map(k=>({k,name:GR[k][0],books:GR[k][1].map(n=>({n,c:CAPS[n],id:slug(n)}))}));
   books=G.flatMap(g=>g.books);seq=[];
   books.forEach(b=>{for(let k=1;k<=b.c;k++)seq.push([b,k])});
   $("groups").innerHTML="";
 }
-const state={reads:{},plan:null,dur:null,start:null,prior:{},cfg:null,mig2:true,tut:false,month:null};
+const state={reads:{},custom:null,plan:null,dur:null,start:null,prior:{},cfg:null,mig2:true,tut:false,month:null};
 Object.keys(CAPS).forEach(n=>state.reads[slug(n)]={});
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,"0");
@@ -399,13 +428,14 @@ const startDate=()=>{const d=allDates();if(state.start){const s=parse(state.star
 
 const KEY="leitura-biblia-v1";
 function persist(){
-  try{localStorage.setItem(KEY,JSON.stringify({plan:state.plan,dur:state.dur,start:state.start,prior:state.prior,cfg:state.cfg,mig2:true,tut:state.tut,reads:state.reads}))}
+  try{localStorage.setItem(KEY,JSON.stringify({custom:state.custom,plan:state.plan,dur:state.dur,start:state.start,prior:state.prior,cfg:state.cfg,mig2:true,tut:state.tut,reads:state.reads}))}
   catch(e){$("note").textContent="Este navegador não está deixando salvar. Use o backup abaixo para não perder o progresso."}
 }
 const okDate=v=>typeof v==="string"&&/^\d{4}-\d\d-\d\d$/.test(v);
 function apply(o){
   if(!o||typeof o!=="object")return;
-  if(PLANS[o.plan])state.plan=o.plan;
+  if(Array.isArray(o.custom)&&o.custom.length===10&&new Set(o.custom).size===10&&o.custom.every(k=>GR[k]))state.custom=o.custom.slice();
+  if(PLANS[o.plan]&&(o.plan!=="custom"||state.custom))state.plan=o.plan;
   if(okDate(o.start))state.start=o.start;
   if(o.tut===true)state.tut=true;
   if(o.cfg&&typeof o.cfg==="object"&&CAPS_ID[o.cfg.from]&&CAPS_ID[o.cfg.to]&&Number.isInteger(o.cfg.cap)&&o.cfg.cap>=1&&o.cfg.cap<=CAPS_ID[o.cfg.to])state.cfg={from:o.cfg.from,to:o.cfg.to,cap:o.cfg.cap};
@@ -429,8 +459,9 @@ function setDur(k){if(!DURS[k])return;const first=$("pick").classList.contains("
 function planButtons(box){
   box.innerHTML="";
   Object.entries(PLANS).forEach(([k,p])=>{const bt=document.createElement("button");bt.className="pl"+(state.plan===k?" on":"");
-    bt.innerHTML="<b></b><span></span>";bt.querySelector("b").textContent=p.t;bt.querySelector("span").textContent=p.d;
-    bt.onclick=()=>setPlan(k);box.append(bt)});
+    bt.innerHTML="<b></b><span></span>";bt.querySelector("b").textContent=p.t;
+    bt.querySelector("span").textContent=k==="custom"&&state.custom?"Sua ordem: "+state.custom.map(x=>GR[x][0]).join(" → ")+(state.plan==="custom"?"\nToque para editar.":""):p.d;
+    bt.onclick=()=>k==="custom"?openOrd():setPlan(k);box.append(bt)});
 }
 function durButtons(box){
   box.innerHTML="";
@@ -554,7 +585,7 @@ function renderCal(){
 $("prev").onclick=()=>{const m=state.month;state.month=new Date(m.getFullYear(),m.getMonth()-1,1);render()};
 $("nextm").onclick=()=>{const m=state.month;state.month=new Date(m.getFullYear(),m.getMonth()+1,1);render()};
 $("back").onclick=()=>{$("step2").hidden=true;$("step1").hidden=false;planButtons($("pickPlans"))};
-$("copyBk").onclick=async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify({plan:state.plan,dur:state.dur,start:state.start,prior:state.prior,cfg:state.cfg,mig2:true,tut:state.tut,reads:state.reads}))));
+$("copyBk").onclick=async()=>{const code=btoa(unescape(encodeURIComponent(JSON.stringify({custom:state.custom,plan:state.plan,dur:state.dur,start:state.start,prior:state.prior,cfg:state.cfg,mig2:true,tut:state.tut,reads:state.reads}))));
   $("bk").value=code;try{await navigator.clipboard.writeText(code);$("bkmsg").textContent="Código copiado. Guarde em um lugar seguro (ex.: mande para você mesmo no WhatsApp)."}
   catch(e){$("bk").select();$("bkmsg").textContent="Selecionei o código: copie manualmente."}};
 $("restBk").onclick=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("bk").value.trim()))));apply(o);persist();build(state.plan||"mateus");render();$("bkmsg").textContent="Progresso restaurado."}
@@ -710,6 +741,22 @@ window.addEventListener("resize",()=>{if($("tut").classList.contains("show"))pla
 $("tutNext").onclick=()=>{if(tutI<tutS.length-1){tutI++;drawTut()}else closeTut()};
 $("tutSkip").onclick=closeTut;
 $("vTut").onclick=openTut;
+let ordDraft=[];
+function drawOrd(){
+  const L=$("ordL");L.innerHTML="";
+  ordDraft.forEach((k,i)=>{const [n,bs]=GR[k];const it=document.createElement("div");it.className="oli";
+    it.innerHTML=`<span class="on2">${i+1}</span><div class="ot"><b></b><small></small></div><button class="up" aria-label="Subir">↑</button><button class="dn" aria-label="Descer">↓</button>`;
+    it.querySelector("b").textContent=n;it.querySelector("small").textContent=bs.length>1?`${bs[0]} a ${bs[bs.length-1]} · ${bs.length} livros`:`${bs[0]} · 1 livro`;
+    const up=it.querySelector(".up"),dn=it.querySelector(".dn");up.disabled=i===0;dn.disabled=i===ordDraft.length-1;
+    up.onclick=()=>{[ordDraft[i-1],ordDraft[i]]=[ordDraft[i],ordDraft[i-1]];drawOrd();$("ordL").children[i-1].querySelector(".up").focus()};
+    dn.onclick=()=>{[ordDraft[i+1],ordDraft[i]]=[ordDraft[i],ordDraft[i+1]];drawOrd();$("ordL").children[i+1].querySelector(".dn").focus()};
+    L.append(it)});
+}
+function openOrd(){ordDraft=(state.custom||ordOf(state.plan||"mateus")).slice();drawOrd();$("ord").classList.add("show");$("ord").scrollTop=0}
+$("ordG").onclick=()=>{ordDraft=PLANS.genesis.o.slice();drawOrd()};
+$("ordM").onclick=()=>{ordDraft=PLANS.mateus.o.slice();drawOrd()};
+$("ordCn").onclick=()=>$("ord").classList.remove("show");
+$("ordSv").onclick=()=>{state.custom=ordDraft.slice();$("ord").classList.remove("show");setPlan("custom")};
 load();
 build(state.plan||"mateus");
 render();
